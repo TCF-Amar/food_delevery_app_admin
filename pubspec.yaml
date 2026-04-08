@@ -10,6 +10,7 @@ dependencies:
   dartz: ^0.10.1
   flutter:
     sdk: flutter
+  flutter_svg: ^2.2.4
   get: ^4.7.3
   supabase_flutter: ^2.12.2
 

@@ -3,10 +3,19 @@ import 'package:get/get.dart';
 
 class MainController extends GetxController {
   final currentIndex = 0.obs;
-  void changeTab(int index) {
-    currentIndex.value = index;
-  }
   final PageController pageController = PageController();
-  
-    
+
+  void changeTab(int index) {
+    if (index < 0) return;
+    currentIndex.value = index;
+    if (pageController.hasClients) {
+        pageController.jumpToPage(index);
+    }
+  }
+
+  @override
+  void onClose() {
+    pageController.dispose();
+    super.onClose();
+  }
 }

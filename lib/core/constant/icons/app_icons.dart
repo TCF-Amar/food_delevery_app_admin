@@ -2,7 +2,7 @@
   static const String bell = 'assets/icons/bell.svg';
   static const String call = 'assets/icons/call.svg';
   static const String car = 'assets/icons/car.svg';
-  static const String camera = 'assets/icons/cemara.svg';
+  static const String camera = 'assets/icons/camera.svg';
   static const String check = 'assets/icons/check.svg';
   static const String circleCheck = 'assets/icons/circle_check.svg';
   static const String creditCard = 'assets/icons/credit_card.svg';
@@ -33,4 +33,6 @@
   static const String volume = 'assets/icons/volume.svg';
   static const String watch = 'assets/icons/watch.svg';
   static const String bag = 'assets/icons/bag.svg';
+  static const String grid = 'assets/icons/grid.svg';
+  static const String menu2 = 'assets/icons/menu_2.svg';
 }

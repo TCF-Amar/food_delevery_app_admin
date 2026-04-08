@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:foodie_admin/core/theme/theme_extension.dart';
-import 'package:foodie_admin/core/widgets/app_container.dart';
-import 'package:foodie_admin/core/widgets/app_text.dart';
+import 'package:foodie_admin/features/views/widgets/app_container.dart';
+import 'package:foodie_admin/features/views/widgets/app_text.dart';
 import 'package:foodie_admin/features/controllers/auth/auth_controller.dart';
 import 'package:get/get.dart';
 
