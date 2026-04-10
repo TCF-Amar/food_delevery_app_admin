@@ -1,9 +1,0 @@
-Refactor: Migrate to feature-centric Clean Architecture
-
-- Restructured the project from a layer-centric approach to a feature-centric Clean Architecture.
-- Created dedicated modules for each feature: `auth`, `dashboard`, `home`, and `splash`, containing their respective Domain, Data, and Presentation layers.
-- Renamed and relocated `core/despondency` to `core/dependency_injection` for logical correctness.
-- Introduced `core/usecases` to establish a base UseCase pattern.
-- Centralized shared UI components into `core/widgets`, removing scattered widgets (`app_container`, `app_svg`, `app_text`, `home_app_bar`).
-- Updated application routing (`app_route.dart`) and entry point (`main.dart`) to align with the new modular architecture.
-- Added new dependencies: `animated_custom_dropdown` and `fl_chart` for enhanced UI elements.

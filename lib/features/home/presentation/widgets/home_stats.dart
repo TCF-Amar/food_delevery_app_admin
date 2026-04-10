@@ -1,9 +1,7 @@
-import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:foodie_admin/core/theme/theme_extension.dart';
 import 'package:foodie_admin/core/widgets/app_container.dart';
 import 'package:foodie_admin/core/widgets/app_text.dart';
-import 'package:foodie_admin/core/widgets/line_chart_custom.dart';
 
 class HomeStats extends StatelessWidget {
   const HomeStats({super.key});
