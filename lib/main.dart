@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:foodie_admin/core/despondency/init_di.dart';
+import 'package:foodie_admin/core/dependency_injection/init_di.dart';
 import 'package:foodie_admin/core/routes/app_route.dart';
 import 'package:foodie_admin/core/routes/app_routes.dart';
 import 'package:foodie_admin/core/theme/app_theme.dart';

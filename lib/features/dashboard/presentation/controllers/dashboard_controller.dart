@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
-class MainController extends GetxController {
+class DashboardController extends GetxController {
   final currentIndex = 0.obs;
   final PageController pageController = PageController();
 

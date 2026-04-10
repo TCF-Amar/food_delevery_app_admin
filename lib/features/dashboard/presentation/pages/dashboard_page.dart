@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:foodie_admin/core/constant/icons/app_icons.dart';
-import 'package:foodie_admin/features/views/widgets/app_container.dart';
-import 'package:foodie_admin/features/views/widgets/app_svg.dart';
-import 'package:foodie_admin/features/controllers/main/main_controller.dart';
-import 'package:foodie_admin/features/views/screens/home/home_screeen.dart';
+import 'package:foodie_admin/core/widgets/app_container.dart';
+import 'package:foodie_admin/core/widgets/app_svg.dart';
+import 'package:foodie_admin/features/dashboard/presentation/controllers/dashboard_controller.dart';
+import 'package:foodie_admin/features/home/presentation/pages/home_page.dart';
 import 'package:get/state_manager.dart';
 
-class MainScreen extends GetView<MainController> {
-  const MainScreen({super.key});
+class DashboardPage extends GetView<DashboardController> {
+  const DashboardPage({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -18,7 +18,7 @@ class MainScreen extends GetView<MainController> {
           onPageChanged: controller.changeTab,
           physics: const NeverScrollableScrollPhysics(),
           children: const [
-            HomeScreen(),
+            HomePage(),
             Center(child: Text("Orders Screen")),
             Center(child: Text("Add / Create")),
             Center(child: Text("Notifications")),
@@ -50,17 +50,6 @@ class _CurvedNavBar extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(10, 0, 10, 10),
         child: AppContainer.card(
           padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
-          // decoration: BoxDecoration(
-          //   // color: Colors.white,
-          //   borderRadius: BorderRadius.circular(24),
-          //   boxShadow: [
-          //     BoxShadow(
-          //       color: Colors.black.withOpacity(0.06),
-          //       blurRadius: 20,
-          //       offset: const Offset(0, 10),
-          //     ),
-          //   ],
-          // ),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
