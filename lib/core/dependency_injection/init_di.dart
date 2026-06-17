@@ -3,7 +3,9 @@ import 'package:foodie_admin/features/auth/data/datasources/auth_remote_data_sou
 import 'package:foodie_admin/features/auth/data/repositories/auth_repository_impl.dart';
 import 'package:foodie_admin/features/auth/domain/usecases/check_login_status_usecase.dart';
 import 'package:foodie_admin/features/auth/domain/usecases/login_usecase.dart';
+import 'package:foodie_admin/features/auth/domain/usecases/logout_usecase.dart';
 import 'package:foodie_admin/features/auth/presentation/controllers/auth_controller.dart';
+import 'package:foodie_admin/features/auth/presentation/controllers/create_account_controller.dart';
 import 'package:foodie_admin/features/dashboard/presentation/controllers/dashboard_controller.dart';
 import 'package:get/get.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -28,7 +30,9 @@ class InitDi {
     Get.put(AuthController(
       loginUseCase: loginUseCase,
       checkLoginStatusUseCase: checkLoginStatusUseCase,
+      logoutUseCase: LogoutUseCase(authRepository),
     ));
+    Get.lazyPut(()=> CreateAccountController(), fenix: true);
 
     Get.lazyPut(() => DashboardController(), fenix: true);
   }

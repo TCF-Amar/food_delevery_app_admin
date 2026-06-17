@@ -4,17 +4,21 @@ import 'package:foodie_admin/core/routes/app_routes.dart';
 import 'package:foodie_admin/core/usecases/usecase.dart';
 import 'package:foodie_admin/features/auth/domain/usecases/check_login_status_usecase.dart';
 import 'package:foodie_admin/features/auth/domain/usecases/login_usecase.dart';
+import 'package:foodie_admin/features/auth/domain/usecases/logout_usecase.dart';
 import 'package:get/get.dart';
 
 class AuthController extends GetxController {
   final LoginUseCase _loginUseCase;
   final CheckLoginStatusUseCase _checkLoginStatusUseCase;
+  final LogoutUseCase _logoutUseCase;
 
   AuthController({
     required LoginUseCase loginUseCase,
     required CheckLoginStatusUseCase checkLoginStatusUseCase,
+    required LogoutUseCase logoutUseCase,
   })  : _loginUseCase = loginUseCase,
-        _checkLoginStatusUseCase = checkLoginStatusUseCase;
+        _checkLoginStatusUseCase = checkLoginStatusUseCase,
+        _logoutUseCase = logoutUseCase;
 
   final loginFormKey = GlobalKey<FormState>();
   final emailController = TextEditingController();
@@ -89,4 +93,23 @@ class AuthController extends GetxController {
 
     isLoading.value = false;
   }
+
+  Future<void> logout() async {
+    isLoading.value = true;
+    final result = await _logoutUseCase(NoParams());
+
+    result.fold(
+      (failure) {
+        AppErrorHandler.showError(
+          title: 'Logout failed',
+          error: failure.message,
+        );
+      },
+      (_) {
+        isLoggedIn.value = false;
+        Get.offAllNamed(AppRoutes.login);
+      },
+    );
+
+    isLoading.value = false;}
 }

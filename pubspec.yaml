@@ -4,7 +4,7 @@ publish_to: 'none'
 version: 0.1.0+1
 
 environment:
-  sdk: ^3.11.0
+  sdk: '>=3.0.0 <4.0.0'
 
 dependencies:
   animated_custom_dropdown: ^3.1.1
@@ -12,9 +12,16 @@ dependencies:
   fl_chart: ^1.2.0
   flutter:
     sdk: flutter
+  flutter_launcher_icons: ^0.14.4
   flutter_svg: ^2.2.4
   get: ^4.7.3
   supabase_flutter: ^2.12.2
+
+flutter_icons:
+  android: true
+  ios: true
+
+  image_path: "assets/images/app_icon.png"
 
 
 dev_dependencies:
@@ -26,3 +33,4 @@ flutter:
   uses-material-design: true
   assets:
     - assets/icons/
+    - assets/images/

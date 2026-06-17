@@ -24,7 +24,7 @@ class HomeController extends GetxController {
     "Custom Range",
   ];
 
-  RxString _selectedFilter = "Today".obs;
+  final RxString _selectedFilter = "Today".obs;
 
   String get selectedFilter => _selectedFilter.value;
 

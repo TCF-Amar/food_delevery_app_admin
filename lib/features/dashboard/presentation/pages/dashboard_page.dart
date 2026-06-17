@@ -4,6 +4,7 @@ import 'package:foodie_admin/core/widgets/app_container.dart';
 import 'package:foodie_admin/core/widgets/app_svg.dart';
 import 'package:foodie_admin/features/dashboard/presentation/controllers/dashboard_controller.dart';
 import 'package:foodie_admin/features/home/presentation/pages/home_page.dart';
+import 'package:get/get.dart';
 import 'package:get/state_manager.dart';
 
 class DashboardPage extends GetView<DashboardController> {
@@ -17,12 +18,21 @@ class DashboardPage extends GetView<DashboardController> {
           controller: controller.pageController,
           onPageChanged: controller.changeTab,
           physics: const NeverScrollableScrollPhysics(),
-          children: const [
-            HomePage(),
-            Center(child: Text("Orders Screen")),
-            Center(child: Text("Add / Create")),
-            Center(child: Text("Notifications")),
-            Center(child: Text("Settings Screen")),
+          children: [
+            const HomePage(),
+            const Center(child: Text("Orders Screen")),
+            const Center(child: Text("Add / Create")),
+            const Center(child: Text("Notifications")),
+            Center(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const Text("Settings Screen"),
+                TextButton(
+                    onPressed: () => Get.find<DashboardController>().logout(),
+                    child: const Text("Logout"))
+              ],
+            )),
           ],
         ),
         bottomNavigationBar: _CurvedNavBar(
