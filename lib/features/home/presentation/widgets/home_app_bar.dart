@@ -18,7 +18,6 @@ class HomeAppBar extends StatelessWidget {
         // color: context.colors.primary,
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.end,
-
           children: [
             Expanded(
               child: Column(
@@ -39,13 +38,13 @@ class HomeAppBar extends StatelessWidget {
                       Icon(
                         Icons.location_on_outlined,
                         size: 18,
-                        // color: Colors.white.withOpacity(0.9),
+                        // color: Colors.white.withValues(alpha:0.9),
                       ),
                       const SizedBox(width: 6),
                       AppText(
                         "HSR Layout, Bangalore",
                         fontSize: 14,
-                        // color: Colors.white.withOpacity(0.9),
+                        // color: Colors.white.withValues(alpha:0.9),
                       ),
                     ],
                   ),
@@ -54,7 +53,6 @@ class HomeAppBar extends StatelessWidget {
             ),
             AppContainer.outline(
               padding: const EdgeInsets.all(10),
-
               child: Icon(
                 Icons.person_outline,
                 size: 24,

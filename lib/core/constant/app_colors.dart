@@ -31,6 +31,7 @@ class AppColors extends ThemeExtension<AppColors> {
   final Color border;
   final Color shadow;
   final Color divider;
+  final Color transparent;
 
   const AppColors({
     required this.primary,
@@ -52,6 +53,7 @@ class AppColors extends ThemeExtension<AppColors> {
     required this.border,
     required this.shadow,
     required this.divider,
+    required this.transparent,
   });
 
   @override
@@ -75,6 +77,7 @@ class AppColors extends ThemeExtension<AppColors> {
     Color? border,
     Color? shadow,
     Color? divider,
+    Color? transparent,
   }) {
     return AppColors(
       primary: primary ?? this.primary,
@@ -96,6 +99,7 @@ class AppColors extends ThemeExtension<AppColors> {
       border: border ?? this.border,
       shadow: shadow ?? this.shadow,
       divider: divider ?? this.divider,
+      transparent: transparent ?? this.transparent,
     );
   }
 
@@ -126,6 +130,7 @@ class AppColors extends ThemeExtension<AppColors> {
       border: Color.lerp(border, other.border, t)!,
       shadow: Color.lerp(shadow, other.shadow, t)!,
       divider: Color.lerp(divider, other.divider, t)!,
+      transparent: Color.lerp(transparent, other.transparent, t)!,
     );
   }
 
@@ -153,6 +158,7 @@ class AppColors extends ThemeExtension<AppColors> {
     border: Color(0xFFE0E0E0),
     shadow: Color(0x1F000000),
     divider: Color(0xFFEEEEEE),
+    transparent: Colors.transparent,
   );
 
   // Dark theme definition
@@ -176,6 +182,7 @@ class AppColors extends ThemeExtension<AppColors> {
     border: Color(0xFF3A3A3A), // Dark border for dark theme
     shadow: Color(0x3F000000),
     divider: Color(0xFF2C2C2C),
+    transparent: Colors.transparent,
   );
 
   @override
@@ -201,28 +208,30 @@ class AppColors extends ThemeExtension<AppColors> {
           warning == other.warning &&
           border == other.border &&
           shadow == other.shadow &&
-          divider == other.divider;
+          divider == other.divider &&
+          transparent == other.transparent;
 
   @override
   int get hashCode => Object.hash(
-    primary,
-    onPrimary,
-    primaryVariant,
-    secondary,
-    onSecondary,
-    secondaryVariant,
-    background,
-    onBackground,
-    surface,
-    onSurface,
-    textPrimary,
-    textSecondary,
-    success,
-    error,
-    onError,
-    warning,
-    border,
-    shadow,
-    divider,
-  );
+        primary,
+        onPrimary,
+        primaryVariant,
+        secondary,
+        onSecondary,
+        secondaryVariant,
+        background,
+        onBackground,
+        surface,
+        onSurface,
+        textPrimary,
+        textSecondary,
+        success,
+        error,
+        onError,
+        warning,
+        border,
+        shadow,
+        divider,
+        transparent,
+      );
 }

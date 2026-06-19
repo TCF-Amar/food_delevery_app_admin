@@ -80,7 +80,7 @@ class _Header extends StatelessWidget {
           Text(
             'Register your restaurant on Foodie',
             style: TextStyle(
-              color: Colors.white.withOpacity(0.75),
+              color: Colors.white.withValues(alpha: 0.75),
               fontSize: 13,
             ),
           ),

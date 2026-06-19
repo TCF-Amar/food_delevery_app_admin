@@ -3,7 +3,6 @@ import 'package:foodie_admin/core/constant/images/app_images.dart';
 import 'package:foodie_admin/core/routes/app_routes.dart';
 import 'package:foodie_admin/core/theme/theme_extension.dart';
 import 'package:foodie_admin/core/widgets/app_image.dart';
-import 'package:foodie_admin/core/widgets/app_text.dart';
 import 'package:foodie_admin/features/auth/presentation/controllers/auth_controller.dart';
 import 'package:get/get.dart';
 
@@ -60,18 +59,16 @@ class _Header extends StatelessWidget {
           Container(
               width: 80,
               height: 80,
-        padding: const EdgeInsets.all(8),
+              padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
-                color: const Color.fromARGB(121, 248, 248, 248).withValues(alpha: 0.7),
-
+                color: const Color.fromARGB(121, 248, 248, 248)
+                    .withValues(alpha: 0.7),
                 shape: BoxShape.circle,
               ),
               child: AppImage.asset(
                 AppImages.logo,
                 width: 28,
                 height: 28,
-                
-                
               )),
           const SizedBox(height: 12),
           const Text(
@@ -86,7 +83,7 @@ class _Header extends StatelessWidget {
           Text(
             'Sign in to manage your food store',
             style: TextStyle(
-              color: Colors.white.withOpacity(0.75),
+              color: Colors.white.withValues(alpha: 0.75),
               fontSize: 13,
             ),
           ),

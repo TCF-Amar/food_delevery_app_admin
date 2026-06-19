@@ -47,7 +47,6 @@ class AuthController extends GetxController {
 
   Future<void> handlePostLoginNavigation() async {
     // Request location permission first after login/app start
-    await AppPermissionHandler.requestLocation();
 
     final result = await _checkProfileCompletionUseCase(NoParams());
     result.fold(
@@ -66,6 +65,7 @@ class AuthController extends GetxController {
         }
       },
     );
+    await AppPermissionHandler.requestLocation();
   }
 
   Future<void> checkLoginStatus() async {
