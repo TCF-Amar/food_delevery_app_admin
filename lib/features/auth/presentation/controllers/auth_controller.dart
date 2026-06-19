@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:foodie_admin/core/error/app_error_handler.dart';
 import 'package:foodie_admin/core/routes/app_routes.dart';
 import 'package:foodie_admin/core/usecases/usecase.dart';
+import 'package:foodie_admin/core/utils/permission_handler.dart';
 import 'package:foodie_admin/features/auth/domain/usecases/check_login_status_usecase.dart';
 import 'package:foodie_admin/features/auth/domain/usecases/check_profile_completion_usecase.dart';
 import 'package:foodie_admin/features/auth/domain/usecases/login_usecase.dart';
@@ -45,6 +46,9 @@ class AuthController extends GetxController {
   }
 
   Future<void> handlePostLoginNavigation() async {
+    // Request location permission first after login/app start
+    await AppPermissionHandler.requestLocation();
+
     final result = await _checkProfileCompletionUseCase(NoParams());
     result.fold(
       (failure) {
@@ -84,6 +88,7 @@ class AuthController extends GetxController {
     );
 
     isLoading.value = false;
+    await AppPermissionHandler.requestLocation();
   }
 
   void togglePasswordVisibility() {
@@ -138,4 +143,3 @@ class AuthController extends GetxController {
     isLoading.value = false;
   }
 }
-
