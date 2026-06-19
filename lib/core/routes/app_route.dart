@@ -1,5 +1,6 @@
 import 'package:foodie_admin/features/auth/presentation/pages/create_account.dart';
 import 'package:foodie_admin/features/auth/presentation/pages/login_page.dart';
+import 'package:foodie_admin/features/auth/presentation/pages/restaurant_detail_page.dart';
 import 'package:foodie_admin/features/dashboard/presentation/pages/dashboard_page.dart';
 import 'package:foodie_admin/features/splash/presentation/pages/splash_page.dart';
 import 'package:get/get.dart';
@@ -11,6 +12,6 @@ class AppRoute {
     GetPage(name: AppRoutes.login, page: () => const LoginPage()),
     GetPage(name: AppRoutes.createAccount, page: () => const CreateAccountPage()),
     GetPage(name: AppRoutes.home, page: () => const DashboardPage()),
-    // GetPage(name: AppRoutes.restaurantDetail, page: () => const RestaurantDetailPage()),
+    GetPage(name: AppRoutes.restaurantDetail, page: () => const RestaurantDetailPage()),
   ];
 }

@@ -3,6 +3,7 @@ import 'package:foodie_admin/core/error/app_error_handler.dart';
 import 'package:foodie_admin/core/routes/app_routes.dart';
 import 'package:foodie_admin/core/usecases/usecase.dart';
 import 'package:foodie_admin/features/auth/domain/usecases/check_login_status_usecase.dart';
+import 'package:foodie_admin/features/auth/domain/usecases/check_profile_completion_usecase.dart';
 import 'package:foodie_admin/features/auth/domain/usecases/login_usecase.dart';
 import 'package:foodie_admin/features/auth/domain/usecases/logout_usecase.dart';
 import 'package:get/get.dart';
@@ -11,14 +12,17 @@ class AuthController extends GetxController {
   final LoginUseCase _loginUseCase;
   final CheckLoginStatusUseCase _checkLoginStatusUseCase;
   final LogoutUseCase _logoutUseCase;
+  final CheckProfileCompletionUseCase _checkProfileCompletionUseCase;
 
   AuthController({
     required LoginUseCase loginUseCase,
     required CheckLoginStatusUseCase checkLoginStatusUseCase,
     required LogoutUseCase logoutUseCase,
+    required CheckProfileCompletionUseCase checkProfileCompletionUseCase,
   })  : _loginUseCase = loginUseCase,
         _checkLoginStatusUseCase = checkLoginStatusUseCase,
-        _logoutUseCase = logoutUseCase;
+        _logoutUseCase = logoutUseCase,
+        _checkProfileCompletionUseCase = checkProfileCompletionUseCase;
 
   final loginFormKey = GlobalKey<FormState>();
   final emailController = TextEditingController();
@@ -40,6 +44,26 @@ class AuthController extends GetxController {
     super.onClose();
   }
 
+  Future<void> handlePostLoginNavigation() async {
+    final result = await _checkProfileCompletionUseCase(NoParams());
+    result.fold(
+      (failure) {
+        AppErrorHandler.showError(
+          title: 'Profile Check Failed',
+          error: failure.message,
+        );
+        Get.offAllNamed(AppRoutes.home); // Fallback to home if check fails
+      },
+      (isComplete) {
+        if (isComplete) {
+          Get.offAllNamed(AppRoutes.home);
+        } else {
+          Get.offAllNamed(AppRoutes.restaurantDetail);
+        }
+      },
+    );
+  }
+
   Future<void> checkLoginStatus() async {
     isLoading.value = true;
     final result = await _checkLoginStatusUseCase(NoParams());
@@ -52,7 +76,7 @@ class AuthController extends GetxController {
       (status) {
         isLoggedIn.value = status;
         if (isLoggedIn.value) {
-          Get.offAllNamed(AppRoutes.home);
+          handlePostLoginNavigation();
         } else {
           Get.offAllNamed(AppRoutes.login);
         }
@@ -87,7 +111,7 @@ class AuthController extends GetxController {
       },
       (user) {
         isLoggedIn.value = true;
-        Get.offAllNamed(AppRoutes.home);
+        handlePostLoginNavigation();
       },
     );
 
@@ -111,5 +135,7 @@ class AuthController extends GetxController {
       },
     );
 
-    isLoading.value = false;}
+    isLoading.value = false;
+  }
 }
+

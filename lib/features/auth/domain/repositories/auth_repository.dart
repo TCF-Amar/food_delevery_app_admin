@@ -7,6 +7,14 @@ abstract class AuthRepository {
     required String email,
     required String password,
   });
+  Future<Either<AppFailure, UserEntity>> register({
+    required String email,
+    required String password,
+    required String name,
+  });
   Future<Either<AppFailure, void>> logout();
   Future<Either<AppFailure, bool>> checkLoginStatus();
+  Future<Either<AppFailure, bool>> isProfileComplete();
+  Future<Either<AppFailure, void>> updateRestaurantSettings(Map<String, dynamic> settings);
+  Future<Either<AppFailure, Map<String, dynamic>>> fetchRestaurantSettings();
 }

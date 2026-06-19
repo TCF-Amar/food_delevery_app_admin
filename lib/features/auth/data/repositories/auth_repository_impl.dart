@@ -26,6 +26,24 @@ class AuthRepositoryImpl implements AuthRepository {
   }
 
   @override
+  Future<Either<AppFailure, UserEntity>> register({
+    required String email,
+    required String password,
+    required String name,
+  }) async {
+    try {
+      final userModel = await remoteDataSource.register(
+        email: email,
+        password: password,
+        name: name,
+      );
+      return Right(userModel);
+    } catch (e) {
+      return Left(AuthFailure(e.toString()));
+    }
+  }
+
+  @override
   Future<Either<AppFailure, void>> logout() async {
     try {
       await remoteDataSource.logout();
@@ -40,6 +58,36 @@ class AuthRepositoryImpl implements AuthRepository {
     try {
       final isLoggedIn = await remoteDataSource.isUserLoggedIn();
       return Right(isLoggedIn);
+    } catch (e) {
+      return Left(AuthFailure(e.toString()));
+    }
+  }
+
+  @override
+  Future<Either<AppFailure, bool>> isProfileComplete() async {
+    try {
+      final complete = await remoteDataSource.isProfileComplete();
+      return Right(complete);
+    } catch (e) {
+      return Left(AuthFailure(e.toString()));
+    }
+  }
+
+  @override
+  Future<Either<AppFailure, void>> updateRestaurantSettings(Map<String, dynamic> settings) async {
+    try {
+      await remoteDataSource.updateRestaurantSettings(settings);
+      return const Right(null);
+    } catch (e) {
+      return Left(AuthFailure(e.toString()));
+    }
+  }
+
+  @override
+  Future<Either<AppFailure, Map<String, dynamic>>> fetchRestaurantSettings() async {
+    try {
+      final settings = await remoteDataSource.fetchRestaurantSettings();
+      return Right(settings);
     } catch (e) {
       return Left(AuthFailure(e.toString()));
     }

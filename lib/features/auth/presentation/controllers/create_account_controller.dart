@@ -1,8 +1,16 @@
 import 'package:flutter/material.dart';
-import 'package:foodie_admin/core/routes/app_routes.dart';
+import 'package:foodie_admin/core/error/app_error_handler.dart';
+import 'package:foodie_admin/features/auth/domain/usecases/register_usecase.dart';
+import 'package:foodie_admin/features/auth/presentation/controllers/auth_controller.dart';
 import 'package:get/get.dart';
 
 class CreateAccountController extends GetxController {
+  final RegisterUseCase _registerUseCase;
+
+  CreateAccountController({
+    required RegisterUseCase registerUseCase,
+  }) : _registerUseCase = registerUseCase;
+
   final formKey = GlobalKey<FormState>();
 
   final nameController = TextEditingController();
@@ -25,11 +33,30 @@ class CreateAccountController extends GetxController {
     isLoading.value = true;
 
     try {
-      // TODO: call your auth repository
-      // await authRepository.register(...)
+      final result = await _registerUseCase(
+        RegisterParams(
+          email: emailController.text.trim(),
+          password: passwordController.text,
+          name: nameController.text.trim(),
+        ),
+      );
 
-      // Registration ke baad restaurant detail page pe bhejo
-      Get.offAllNamed(AppRoutes.restaurantDetail);
+      result.fold(
+        (failure) {
+          AppErrorHandler.showFailure(
+            failure: failure,
+            title: 'Registration Failed',
+          );
+        },
+        (user) {
+          // Update login status
+          final authController = Get.find<AuthController>();
+          authController.isLoggedIn.value = true;
+
+          // Use the centralized navigation logic to check for profile completion
+          authController.handlePostLoginNavigation();
+        },
+      );
     } catch (e) {
       Get.snackbar(
         'Registration Failed',
