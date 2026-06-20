@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:foodie_admin/core/constant/images/app_images.dart';
 import 'package:foodie_admin/core/theme/theme_extension.dart';
 import 'package:foodie_admin/core/widgets/app_image.dart';
-import 'package:foodie_admin/core/widgets/app_text.dart';
 import 'package:foodie_admin/core/widgets/index.dart';
 import 'package:foodie_admin/features/auth/presentation/controllers/auth_controller.dart';
 import 'package:foodie_admin/features/auth/presentation/controllers/restaurant_detail_controller.dart';
@@ -221,6 +220,12 @@ class RestaurantDetailPage extends StatelessWidget {
                           validator: (value) => value == null || value.isEmpty
                               ? 'Please enter address'
                               : null,
+                          suffixIcon: IconButton(
+                            icon: const Icon(Icons.my_location_rounded),
+                            color: context.colors.primary,
+                            tooltip: 'Get Current Location',
+                            onPressed: () => controller.getCurrentLocation(),
+                          ),
                         ),
                       ],
                     ),

@@ -2,8 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:foodie_admin/core/error/app_error_handler.dart';
 import 'package:foodie_admin/core/routes/app_routes.dart';
 import 'package:foodie_admin/core/usecases/usecase.dart';
+import 'package:foodie_admin/core/utils/permission_handler.dart';
 import 'package:foodie_admin/features/auth/domain/usecases/update_profile_details_usecase.dart';
 import 'package:foodie_admin/features/auth/domain/usecases/fetch_restaurant_settings_usecase.dart';
+import 'package:geocoding/geocoding.dart';
+import 'package:geolocator/geolocator.dart';
 import 'package:get/get.dart';
 
 class RestaurantDetailController extends GetxController {
@@ -29,6 +32,8 @@ class RestaurantDetailController extends GetxController {
   final closingTimeController = TextEditingController();
 
   final isLoading = false.obs;
+  final latitude = Rxn<double>();
+  final longitude = Rxn<double>();
 
   @override
   void onInit() {
@@ -54,9 +59,60 @@ class RestaurantDetailController extends GetxController {
         gstPercentageController.text = settings['gst_percentage']?.toString() ?? '';
         openingTimeController.text = settings['opening_time']?.toString() ?? '';
         closingTimeController.text = settings['closing_time']?.toString() ?? '';
+        latitude.value = double.tryParse(settings['latitude']?.toString() ?? '');
+        longitude.value = double.tryParse(settings['longitude']?.toString() ?? '');
       },
     );
     isLoading.value = false;
+  }
+
+  Future<void> getCurrentLocation() async {
+    isLoading.value = true;
+    try {
+      final hasPermission = await AppPermissionHandler.requestLocation();
+      if (!hasPermission) {
+        isLoading.value = false;
+        return;
+      }
+
+      final Position position = await Geolocator.getCurrentPosition();
+
+      latitude.value = position.latitude;
+      longitude.value = position.longitude;
+
+      final List<Placemark> placemarks = await placemarkFromCoordinates(
+        position.latitude,
+        position.longitude,
+      );
+
+      if (placemarks.isNotEmpty) {
+        final Placemark place = placemarks.first;
+        final parts = [
+          place.street,
+          place.subLocality,
+          place.locality,
+          place.postalCode,
+          place.country
+        ].where((element) => element != null && element.isNotEmpty).toList();
+        
+        addressController.text = parts.join(', ');
+      } else {
+        addressController.text = "${position.latitude}, ${position.longitude}";
+      }
+
+      Get.snackbar(
+        'Location Updated',
+        'Your restaurant location has been successfully fetched.',
+        snackPosition: SnackPosition.BOTTOM,
+      );
+    } catch (e) {
+      AppErrorHandler.showError(
+        error: e,
+        title: 'Location Error',
+      );
+    } finally {
+      isLoading.value = false;
+    }
   }
 
   Future<void> updateDetails() async {
@@ -73,6 +129,8 @@ class RestaurantDetailController extends GetxController {
       'gst_percentage': double.tryParse(gstPercentageController.text) ?? 5.0,
       'opening_time': openingTimeController.text.trim(),
       'closing_time': closingTimeController.text.trim(),
+      'latitude': latitude.value,
+      'longitude': longitude.value,
       'is_complete': true,
     };
 

@@ -10,6 +10,7 @@ class RestaurantTextField extends StatelessWidget {
   final VoidCallback? onTap;
   final TextInputType keyboardType;
   final String? Function(String?)? validator;
+  final Widget? suffixIcon;
 
   const RestaurantTextField({
     super.key,
@@ -21,6 +22,7 @@ class RestaurantTextField extends StatelessWidget {
     this.onTap,
     this.keyboardType = TextInputType.text,
     this.validator,
+    this.suffixIcon,
   });
 
   @override
@@ -39,6 +41,7 @@ class RestaurantTextField extends StatelessWidget {
         hintText: hintText,
         prefixIcon: Icon(prefixIcon,
             color: context.colors.textSecondary.withValues(alpha: 0.7)),
+        suffixIcon: suffixIcon,
         labelStyle: TextStyle(color: context.colors.textSecondary),
         hintStyle: TextStyle(
             color: context.colors.textSecondary.withValues(alpha: 0.5)),

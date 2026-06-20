@@ -88,7 +88,7 @@ class AuthController extends GetxController {
     );
 
     isLoading.value = false;
-    await AppPermissionHandler.requestLocation();
+    // await AppPermissionHandler.requestLocation();
   }
 
   void togglePasswordVisibility() {
