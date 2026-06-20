@@ -6,9 +6,9 @@ import 'package:foodie_admin/features/home/presentation/controllers/home_control
 import 'package:get/get.dart';
 
 class HomeStats extends StatelessWidget {
-  HomeStats({super.key});
+  const HomeStats({super.key});
 
-  final HomeController controller = Get.put(HomeController());
+  HomeController get controller => Get.find<HomeController>();
 
   @override
   Widget build(BuildContext context) {

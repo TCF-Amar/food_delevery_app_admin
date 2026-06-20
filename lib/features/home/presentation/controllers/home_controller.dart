@@ -1,9 +1,17 @@
+import 'dart:async';
+import 'package:foodie_admin/features/home/data/home_remote_datasourse.dart';
 import 'package:foodie_admin/features/home/data/repositories/mock_revenue_repository.dart';
 import 'package:foodie_admin/features/home/domain/entities/revenue_data.dart';
 import 'package:get/get.dart';
+import 'package:foodie_admin/core/utils/logger.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 class HomeController extends GetxController {
   final MockRevenueRepository _revenueRepository = MockRevenueRepository();
+  final HomeRemoteDatasourse _homeDataSource;
+
+  HomeController({required HomeRemoteDatasourse homeDataSource})
+      : _homeDataSource = homeDataSource;
 
   RxList<RevenueData> todayData = RxList<RevenueData>();
   RxList<RevenueData> weeklyData = RxList<RevenueData>();
@@ -32,6 +40,10 @@ class HomeController extends GetxController {
     _selectedFilter.value = value;
   }
 
+  // Real-time status fields
+  final RxBool isOnline = false.obs;
+  RealtimeChannel? _statusChannel;
+
   @override
   void onInit() {
     super.onInit();
@@ -39,6 +51,38 @@ class HomeController extends GetxController {
     fetchWeeklyData();
     fetchMonthlyData();
     fetchYearlyData();
+    listenToOnlineStatus();
+  }
+
+  void listenToOnlineStatus() {
+    try {
+      _statusChannel = _homeDataSource.getOnlineStatusChannel(
+        onUpdate: (payload) {
+          final newRecord = payload.newRecord;
+          if (newRecord.containsKey('is_open')) {
+            isOnline.value = newRecord['is_open'] as bool? ?? false;
+          }
+        },
+      );
+      _statusChannel?.subscribe();
+    } catch (e) {
+      AppLogger.d("Failed to start online status subscription: $e");
+    }
+  }
+
+  Future<void> toggleOnlineStatus(bool value) async {
+    final originalValue = isOnline.value;
+    isOnline.value = value; // Optimistic update
+    try {
+      await _homeDataSource.setOnlineStatus(isOnline: value);
+    } catch (e) {
+      isOnline.value = originalValue; // Revert on failure
+      Get.snackbar(
+        'Update Failed',
+        'Could not update status. Please try again.',
+        snackPosition: SnackPosition.BOTTOM,
+      );
+    }
   }
 
   void fetchTodayData() {
@@ -59,5 +103,11 @@ class HomeController extends GetxController {
   void fetchYearlyData() {
     yearlyData.assignAll(_revenueRepository.yearlyData);
     yearlyTotal.value = _revenueRepository.yearlyTotal;
+  }
+
+  @override
+  void onClose() {
+    _statusChannel?.unsubscribe();
+    super.onClose();
   }
 }
