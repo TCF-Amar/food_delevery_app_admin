@@ -1,0 +1,85 @@
+import 'dart:io';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+abstract class FoodRemoteDataSource {
+  Future<List<Map<String, dynamic>>> fetchCategories();
+  Future<Map<String, dynamic>> createCategory(String name);
+  Future<Map<String, dynamic>> addFoodItem(Map<String, dynamic> item);
+  Future<String> uploadFoodImage(File imageFile);
+  Future<List<Map<String, dynamic>>> fetchFoodItems();
+  Future<void> updateFoodItemAvailability(String id, bool isAvailable);
+}
+
+class FoodRemoteDataSourceImpl implements FoodRemoteDataSource {
+  final SupabaseClient _client;
+
+  FoodRemoteDataSourceImpl(this._client);
+
+  @override
+  Future<List<Map<String, dynamic>>> fetchCategories() async {
+    final List<dynamic> response = await _client
+        .from('categories')
+        .select('id, name')
+        .eq('is_active', true)
+        .order('name', ascending: true);
+    return List<Map<String, dynamic>>.from(response);
+  }
+
+  @override
+  Future<Map<String, dynamic>> createCategory(String name) async {
+    final response = await _client
+        .from('categories')
+        .insert({'name': name})
+        .select()
+        .single();
+    return Map<String, dynamic>.from(response);
+  }
+
+  @override
+  Future<Map<String, dynamic>> addFoodItem(Map<String, dynamic> item) async {
+    final response = await _client
+        .from('food_items')
+        .insert(item)
+        .select()
+        .single();
+    return Map<String, dynamic>.from(response);
+  }
+
+  @override
+  Future<String> uploadFoodImage(File imageFile) async {
+    final fileBytes = await imageFile.readAsBytes();
+    final String fileName = "food_${DateTime.now().millisecondsSinceEpoch}.jpg";
+    
+    // Upload image to the 'food-images' bucket
+    await _client.storage.from('food-images').uploadBinary(
+          fileName,
+          fileBytes,
+          fileOptions: const FileOptions(
+            cacheControl: '3600',
+            upsert: false,
+            contentType: 'image/jpeg',
+          ),
+        );
+
+    // Get the public URL of the uploaded image
+    final String imageUrl = _client.storage.from('food-images').getPublicUrl(fileName);
+    return imageUrl;
+  }
+
+  @override
+  Future<List<Map<String, dynamic>>> fetchFoodItems() async {
+    final response = await _client
+        .from('food_items')
+        .select('*, categories(name)')
+        .order('created_at', ascending: false);
+    return List<Map<String, dynamic>>.from(response);
+  }
+
+  @override
+  Future<void> updateFoodItemAvailability(String id, bool isAvailable) async {
+    await _client
+        .from('food_items')
+        .update({'is_available': isAvailable})
+        .eq('id', id);
+  }
+}

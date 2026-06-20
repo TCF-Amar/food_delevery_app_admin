@@ -12,6 +12,17 @@ import 'package:foodie_admin/features/auth/presentation/controllers/auth_control
 import 'package:foodie_admin/features/auth/presentation/controllers/create_account_controller.dart';
 import 'package:foodie_admin/features/auth/presentation/controllers/restaurant_detail_controller.dart';
 import 'package:foodie_admin/features/dashboard/presentation/controllers/dashboard_controller.dart';
+import 'package:foodie_admin/features/home/data/home_remote_datasourse.dart';
+import 'package:foodie_admin/features/home/presentation/controllers/home_controller.dart';
+import 'package:foodie_admin/features/food/data/datasources/food_remote_data_source.dart';
+import 'package:foodie_admin/features/food/data/repositories/food_repository_impl.dart';
+import 'package:foodie_admin/features/food/domain/usecases/add_food_item_usecase.dart';
+import 'package:foodie_admin/features/food/domain/usecases/create_category_usecase.dart';
+import 'package:foodie_admin/features/food/domain/usecases/fetch_categories_usecase.dart';
+import 'package:foodie_admin/features/food/domain/usecases/fetch_food_items_usecase.dart';
+import 'package:foodie_admin/features/food/domain/usecases/update_food_item_availability_usecase.dart';
+import 'package:foodie_admin/features/food/presentation/controllers/add_food_item_controller.dart';
+import 'package:foodie_admin/features/food/presentation/controllers/food_list_controller.dart';
 import 'package:get/get.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -23,9 +34,11 @@ class InitDi {
 
     // Data Sources
     final authRemoteDataSource = AuthRemoteDataSourceImpl(supabaseClient);
+    final foodRemoteDataSource = FoodRemoteDataSourceImpl(supabaseClient);
 
     // Repositories
     final authRepository = AuthRepositoryImpl(authRemoteDataSource);
+    final foodRepository = FoodRepositoryImpl(foodRemoteDataSource);
 
     // Use Cases
     final loginUseCase = LoginUseCase(authRepository);
@@ -48,12 +61,40 @@ class InitDi {
     Get.lazyPut(() => CreateAccountController(registerUseCase: registerUseCase),
         fenix: true);
 
+    // Food Use Cases
+    final fetchCategoriesUseCase = FetchCategoriesUseCase(foodRepository);
+    final createCategoryUseCase = CreateCategoryUseCase(foodRepository);
+    final addFoodItemUseCase = AddFoodItemUseCase(foodRepository);
+    final fetchFoodItemsUseCase = FetchFoodItemsUseCase(foodRepository);
+    final updateFoodItemAvailabilityUseCase =
+        UpdateFoodItemAvailabilityUseCase(foodRepository);
+
     Get.lazyPut(
         () => RestaurantDetailController(
               updateProfileUseCase: updateProfileDetailsUseCase,
               fetchSettingsUseCase: fetchRestaurantSettingsUseCase,
             ),
         fenix: true);
+
+    Get.lazyPut(
+      () => AddFoodItemController(
+        fetchCategoriesUseCase: fetchCategoriesUseCase,
+        createCategoryUseCase: createCategoryUseCase,
+        addFoodItemUseCase: addFoodItemUseCase,
+      ),
+      fenix: true,
+    );
+
+    Get.lazyPut(
+      () => FoodListController(
+        fetchFoodItemsUseCase: fetchFoodItemsUseCase,
+        updateFoodItemAvailabilityUseCase: updateFoodItemAvailabilityUseCase,
+        fetchCategoriesUseCase: fetchCategoriesUseCase,
+      ),
+      fenix: true,
+    );
+    Get.lazyPut(() => HomeRemoteDatasourse(supabaseClient), fenix: true);
+    Get.lazyPut(() => HomeController(homeDataSource: Get.find<HomeRemoteDatasourse>()), fenix: true);
     Get.lazyPut(() => DashboardController(), fenix: true);
   }
 }

@@ -4,8 +4,9 @@ import 'package:foodie_admin/core/widgets/app_container.dart';
 import 'package:foodie_admin/core/widgets/app_svg.dart';
 import 'package:foodie_admin/features/dashboard/presentation/controllers/dashboard_controller.dart';
 import 'package:foodie_admin/features/home/presentation/pages/home_page.dart';
+import 'package:foodie_admin/features/food/presentation/pages/add_food_item_page.dart';
+import 'package:foodie_admin/features/food/presentation/pages/food_list_page.dart';
 import 'package:get/get.dart';
-import 'package:get/state_manager.dart';
 
 class DashboardPage extends GetView<DashboardController> {
   const DashboardPage({super.key});
@@ -20,8 +21,8 @@ class DashboardPage extends GetView<DashboardController> {
           physics: const NeverScrollableScrollPhysics(),
           children: [
             const HomePage(),
-            const Center(child: Text("Orders Screen")),
-            const Center(child: Text("Add / Create")),
+            const FoodListPage(),
+            const AddFoodItemPage(),
             const Center(child: Text("Notifications")),
             Center(
                 child: Column(
