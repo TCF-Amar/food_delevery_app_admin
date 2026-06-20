@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:foodie_admin/core/error/app_error_handler.dart';
 import 'package:foodie_admin/core/usecases/usecase.dart';
+import 'package:foodie_admin/core/utils/app_snackbar.dart';
 import 'package:foodie_admin/core/utils/logger.dart';
 import 'package:foodie_admin/features/dashboard/presentation/controllers/dashboard_controller.dart';
 import 'package:foodie_admin/features/food/domain/usecases/add_food_item_usecase.dart';
@@ -78,8 +79,7 @@ class AddFoodItemController extends GetxController {
         imagePath.value = pickedFile.path;
       }
     } catch (e) {
-      Get.snackbar('Image Picker Error', 'Failed to pick image: $e',
-          snackPosition: SnackPosition.BOTTOM);
+      AppSnackBar.error('Failed to pick image: $e', title: 'Image Picker Error');
       AppLogger.e(e.toString());
     }
   }
@@ -104,11 +104,7 @@ class AddFoodItemController extends GetxController {
       (newCategory) {
         categories.add(newCategory);
         selectedCategoryId.value = newCategory['id'] as String?;
-        Get.snackbar(
-          'Success',
-          'Category "$name" created successfully.',
-          snackPosition: SnackPosition.BOTTOM,
-        );
+        AppSnackBar.success('Category "$name" created successfully.');
       },
     );
     isLoading.value = false;
@@ -117,10 +113,9 @@ class AddFoodItemController extends GetxController {
   Future<void> saveFoodItem() async {
     if (!formKey.currentState!.validate()) return;
     if (selectedCategoryId.value == null) {
-      Get.snackbar(
-        'Validation Error',
+      AppSnackBar.warning(
         'Please select or create a category first.',
-        snackPosition: SnackPosition.BOTTOM,
+        title: 'Validation Error',
       );
       return;
     }
@@ -153,27 +148,23 @@ class AddFoodItemController extends GetxController {
       },
       (createdItem) async {
         clearForm();
-        Get.snackbar(
-          'Success',
-          'Food item added successfully!',
-          snackPosition: SnackPosition.BOTTOM,
-        );
+        AppSnackBar.success('Food item added successfully!');
 
         try {
           final addedItemId = createdItem['id'] as String?;
           if (addedItemId != null) {
             // Find or instantiate list controller
             final listController = Get.find<FoodListController>();
-            
+
             // Reload list items to include the new one
             await listController.loadFoodItems();
-            
+
             // Clear category filter so the item is visible
             listController.selectCategory(null);
-            
+
             // Highlight the item
             listController.highlightItem(addedItemId);
-            
+
             // Change tab to menu list (index 1)
             Get.find<DashboardController>().changeTab(1);
           }

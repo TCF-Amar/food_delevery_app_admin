@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:foodie_admin/core/error/app_error_handler.dart';
 import 'package:foodie_admin/core/routes/app_routes.dart';
 import 'package:foodie_admin/core/usecases/usecase.dart';
+import 'package:foodie_admin/core/utils/app_snackbar.dart';
 import 'package:foodie_admin/core/utils/permission_handler.dart';
 import 'package:foodie_admin/features/auth/domain/usecases/update_profile_details_usecase.dart';
 import 'package:foodie_admin/features/auth/domain/usecases/fetch_restaurant_settings_usecase.dart';
@@ -100,10 +101,9 @@ class RestaurantDetailController extends GetxController {
         addressController.text = "${position.latitude}, ${position.longitude}";
       }
 
-      Get.snackbar(
-        'Location Updated',
+      AppSnackBar.success(
         'Your restaurant location has been successfully fetched.',
-        snackPosition: SnackPosition.BOTTOM,
+        title: 'Location Updated',
       );
     } catch (e) {
       AppErrorHandler.showError(

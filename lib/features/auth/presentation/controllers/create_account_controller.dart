@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:foodie_admin/core/error/app_error_handler.dart';
+import 'package:foodie_admin/core/utils/app_snackbar.dart';
 import 'package:foodie_admin/features/auth/domain/usecases/register_usecase.dart';
 import 'package:foodie_admin/features/auth/presentation/controllers/auth_controller.dart';
 import 'package:get/get.dart';
@@ -58,10 +59,9 @@ class CreateAccountController extends GetxController {
         },
       );
     } catch (e) {
-      Get.snackbar(
-        'Registration Failed',
+      AppSnackBar.error(
         e.toString(),
-        snackPosition: SnackPosition.BOTTOM,
+        title: 'Registration Failed',
       );
     } finally {
       isLoading.value = false;

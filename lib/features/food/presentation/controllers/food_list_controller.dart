@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:foodie_admin/core/error/app_error_handler.dart';
 import 'package:foodie_admin/core/usecases/usecase.dart';
+import 'package:foodie_admin/core/utils/app_snackbar.dart';
 import 'package:foodie_admin/features/food/domain/usecases/fetch_categories_usecase.dart';
 import 'package:foodie_admin/features/food/domain/usecases/fetch_food_items_usecase.dart';
 import 'package:foodie_admin/features/food/domain/usecases/update_food_item_availability_usecase.dart';
@@ -145,17 +146,8 @@ class FoodListController extends GetxController {
         );
       },
       (_) {
-        // Success: feedback snackbar (optional/subtle)
-        Get.showSnackbar(
-          GetSnackBar(
-            message: 'Availability updated successfully.',
-            duration: const Duration(seconds: 1),
-            snackPosition: SnackPosition.BOTTOM,
-            backgroundColor: Colors.green.shade800.withValues(alpha: 0.9),
-            borderRadius: 8,
-            margin: const EdgeInsets.all(12),
-          ),
-        );
+        // Success: feedback snackbar
+        AppSnackBar.success('Availability updated successfully.');
       },
     );
   }

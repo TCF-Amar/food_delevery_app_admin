@@ -4,6 +4,7 @@ import 'package:foodie_admin/core/widgets/app_container.dart';
 import 'package:foodie_admin/core/widgets/app_image.dart';
 import 'package:foodie_admin/core/widgets/app_text.dart';
 import 'package:foodie_admin/features/food/presentation/controllers/food_list_controller.dart';
+import 'package:foodie_admin/features/food/presentation/pages/food_detail_page.dart';
 import 'package:get/get.dart';
 
 class FoodListPage extends GetView<FoodListController> {
@@ -285,30 +286,32 @@ class FoodListPage extends GetView<FoodListController> {
     return Obx(() {
       final bool isHighlighted = controller.highlightedItemId.value == item['id'];
 
-      return AnimatedContainer(
-        duration: const Duration(milliseconds: 300),
-        margin: const EdgeInsets.only(bottom: 12),
-        padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
-          color: isHighlighted
-              ? context.colors.primary.withValues(alpha: 0.08)
-              : context.colors.surface,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(
-            color: isHighlighted ? context.colors.primary : context.colors.border.withValues(alpha: 0.5),
-            width: isHighlighted ? 2.0 : 0.5,
-          ),
-          boxShadow: [
-            BoxShadow(
-              color: isHighlighted 
-                  ? context.colors.primary.withValues(alpha: 0.15)
-                  : Colors.black.withValues(alpha: 0.05),
-              blurRadius: isHighlighted ? 12 : 10,
-              offset: const Offset(0, 4),
+      return GestureDetector(
+        onTap: () => Get.to(() => FoodDetailPage(itemId: item['id'] as String)),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 300),
+          margin: const EdgeInsets.only(bottom: 12),
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            color: isHighlighted
+                ? context.colors.primary.withValues(alpha: 0.08)
+                : context.colors.surface,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(
+              color: isHighlighted ? context.colors.primary : context.colors.border.withValues(alpha: 0.5),
+              width: isHighlighted ? 2.0 : 0.5,
             ),
-          ],
-        ),
-        child: Row(
+            boxShadow: [
+              BoxShadow(
+                color: isHighlighted 
+                    ? context.colors.primary.withValues(alpha: 0.15)
+                    : Colors.black.withValues(alpha: 0.05),
+                blurRadius: isHighlighted ? 12 : 10,
+                offset: const Offset(0, 4),
+              ),
+            ],
+          ),
+          child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // Left: Image
@@ -470,7 +473,8 @@ class FoodListPage extends GetView<FoodListController> {
             ),
           ],
         ),
-      );
-    });
-  }
+      ),
+    );
+  });
+}
 }

@@ -1,4 +1,4 @@
-import 'dart:async';
+import 'package:foodie_admin/core/utils/app_snackbar.dart';
 import 'package:foodie_admin/features/home/data/home_remote_datasourse.dart';
 import 'package:foodie_admin/features/home/data/repositories/mock_revenue_repository.dart';
 import 'package:foodie_admin/features/home/domain/entities/revenue_data.dart';
@@ -77,10 +77,9 @@ class HomeController extends GetxController {
       await _homeDataSource.setOnlineStatus(isOnline: value);
     } catch (e) {
       isOnline.value = originalValue; // Revert on failure
-      Get.snackbar(
-        'Update Failed',
+      AppSnackBar.error(
         'Could not update status. Please try again.',
-        snackPosition: SnackPosition.BOTTOM,
+        title: 'Update Failed',
       );
     }
   }

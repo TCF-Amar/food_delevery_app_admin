@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:foodie_admin/core/error/app_failure.dart';
 import 'package:foodie_admin/core/error/error_mapper.dart';
-import 'package:get/get.dart';
+import 'package:foodie_admin/core/utils/app_snackbar.dart';
 
 class AppErrorHandler {
   AppErrorHandler._();
@@ -11,10 +11,9 @@ class AppErrorHandler {
     String title = 'Error',
   }) {
     debugPrint('$title: ${failure.message}');
-    Get.snackbar(
-      title,
+    AppSnackBar.error(
       failure.message,
-      snackPosition: SnackPosition.BOTTOM,
+      title: title,
     );
   }
 
