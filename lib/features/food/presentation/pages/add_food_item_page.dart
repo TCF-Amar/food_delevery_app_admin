@@ -125,64 +125,66 @@ class AddFoodItemPage extends GetView<AddFoodItemController> {
                     // --- Card 1: Food Photo ---
                     RestaurantSectionCard(
                       header: const RestaurantSectionHeader(
-                        title: 'Food Image',
-                        subtitle: 'Upload a high quality photo of your dish',
+                        title: 'Food Images',
+                        subtitle: 'Upload high quality photos of your dish',
                         icon: Icons.image_rounded,
                       ),
                       children: [
                         Obx(() {
-                          final path = controller.imagePath.value;
-                          return GestureDetector(
-                            onTap: () => _showImagePickerOptions(context),
-                            child: Container(
-                              height: 160,
-                              width: double.infinity,
-                              decoration: BoxDecoration(
-                                color: context.isDark
-                                    ? Colors.black.withValues(alpha: 0.1)
-                                    : Colors.black.withValues(alpha: 0.02),
-                                borderRadius: BorderRadius.circular(16),
-                                border: Border.all(
-                                  color: context.colors.border,
-                                  style: path != null ? BorderStyle.solid : BorderStyle.none,
+                          final paths = controller.imagePaths;
+                          if (paths.isEmpty) {
+                            return GestureDetector(
+                              onTap: () => _showImagePickerOptions(context),
+                              child: Container(
+                                height: 140,
+                                width: double.infinity,
+                                decoration: BoxDecoration(
+                                  color: context.isDark
+                                      ? Colors.black.withValues(alpha: 0.1)
+                                      : Colors.black.withValues(alpha: 0.02),
+                                  borderRadius: BorderRadius.circular(16),
+                                  border: Border.all(
+                                    color: context.colors.border.withValues(alpha: 0.5),
+                                    width: 1.5,
+                                  ),
+                                ),
+                                child: Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Icon(
+                                      Icons.add_a_photo_outlined,
+                                      size: 32,
+                                      color: context.colors.primary,
+                                    ),
+                                    const SizedBox(height: 8),
+                                    AppText.small(
+                                      'Tap to select food images',
+                                      color: context.colors.textSecondary,
+                                    ),
+                                  ],
                                 ),
                               ),
-                              child: path != null
-                                  ? Stack(
-                                      children: [
-                                        ClipRRect(
-                                          borderRadius: BorderRadius.circular(16),
-                                          child: Image.file(
-                                            File(path),
-                                            fit: BoxFit.cover,
-                                            width: double.infinity,
-                                            height: 160,
-                                          ),
-                                        ),
-                                        Positioned(
-                                          top: 8,
-                                          right: 8,
-                                          child: GestureDetector(
-                                            onTap: controller.removeImage,
-                                            child: Container(
-                                              padding: const EdgeInsets.all(6),
-                                              decoration: const BoxDecoration(
-                                                color: Colors.black54,
-                                                shape: BoxShape.circle,
-                                              ),
-                                              child: const Icon(
-                                                Icons.delete_outline_rounded,
-                                                color: Colors.white,
-                                                size: 18,
-                                              ),
-                                            ),
-                                          ),
-                                        ),
-                                      ],
-                                    )
-                                  : Container(
+                            );
+                          }
+
+                          return SizedBox(
+                            height: 110,
+                            child: ListView.builder(
+                              scrollDirection: Axis.horizontal,
+                              itemCount: paths.length + 1,
+                              itemBuilder: (context, index) {
+                                if (index == paths.length) {
+                                  // "+" Add More Button
+                                  return GestureDetector(
+                                    onTap: () => _showImagePickerOptions(context),
+                                    child: Container(
+                                      width: 110,
+                                      margin: const EdgeInsets.only(right: 8),
                                       decoration: BoxDecoration(
-                                        borderRadius: BorderRadius.circular(16),
+                                        color: context.isDark
+                                            ? Colors.black.withValues(alpha: 0.1)
+                                            : Colors.black.withValues(alpha: 0.02),
+                                        borderRadius: BorderRadius.circular(12),
                                         border: Border.all(
                                           color: context.colors.border.withValues(alpha: 0.5),
                                           width: 1.5,
@@ -192,18 +194,60 @@ class AddFoodItemPage extends GetView<AddFoodItemController> {
                                         mainAxisAlignment: MainAxisAlignment.center,
                                         children: [
                                           Icon(
-                                            Icons.add_a_photo_outlined,
-                                            size: 32,
+                                            Icons.add_photo_alternate_outlined,
                                             color: context.colors.primary,
+                                            size: 28,
                                           ),
-                                          const SizedBox(height: 8),
+                                          const SizedBox(height: 4),
                                           AppText.small(
-                                            'Tap to select a food image',
+                                            'Add More',
+                                            fontSize: 10,
                                             color: context.colors.textSecondary,
                                           ),
                                         ],
                                       ),
                                     ),
+                                  );
+                                }
+
+                                final path = paths[index];
+                                return Container(
+                                  width: 110,
+                                  margin: const EdgeInsets.only(right: 8),
+                                  child: Stack(
+                                    children: [
+                                      Positioned.fill(
+                                        child: ClipRRect(
+                                          borderRadius: BorderRadius.circular(12),
+                                          child: Image.file(
+                                            File(path),
+                                            fit: BoxFit.cover,
+                                          ),
+                                        ),
+                                      ),
+                                      Positioned(
+                                        top: 4,
+                                        right: 4,
+                                        child: GestureDetector(
+                                          onTap: () => controller.removeImage(index),
+                                          child: Container(
+                                            padding: const EdgeInsets.all(4),
+                                            decoration: const BoxDecoration(
+                                              color: Colors.black54,
+                                              shape: BoxShape.circle,
+                                            ),
+                                            child: const Icon(
+                                              Icons.close_rounded,
+                                              color: Colors.white,
+                                              size: 14,
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                );
+                              },
                             ),
                           );
                         }),

@@ -32,16 +32,16 @@ class FoodRepositoryImpl implements FoodRepository {
   @override
   Future<Either<AppFailure, Map<String, dynamic>>> addFoodItem({
     required Map<String, dynamic> item,
-    String? imagePath,
+    List<String>? imagePaths,
   }) async {
     try {
       final Map<String, dynamic> mutableItem = Map<String, dynamic>.from(item);
       
-      // If a local image is provided, upload it first and set the imageUrl
-      if (imagePath != null && imagePath.isNotEmpty) {
-        final File imageFile = File(imagePath);
-        final String imageUrl = await remoteDataSource.uploadFoodImage(imageFile);
-        mutableItem['image_url'] = imageUrl;
+      // If local images are provided, upload them first and set the combined imageUrls
+      if (imagePaths != null && imagePaths.isNotEmpty) {
+        final List<File> files = imagePaths.map((path) => File(path)).toList();
+        final List<String> imageUrls = await remoteDataSource.uploadMultipleFoodImages(files);
+        mutableItem['image_url'] = imageUrls.join(',');
       }
       
       final response = await remoteDataSource.addFoodItem(mutableItem);
@@ -68,6 +68,40 @@ class FoodRepositoryImpl implements FoodRepository {
       return const Right(null);
     } catch (e) {
       return Left(ServerFailure('Failed to update availability: ${e.toString()}'));
+    }
+  }
+
+  @override
+  Future<Either<AppFailure, Map<String, dynamic>>> updateFoodItem({
+    required String id,
+    required Map<String, dynamic> item,
+    List<String>? imagePaths,
+    List<String>? originalImageUrls,
+  }) async {
+    try {
+      final Map<String, dynamic> mutableItem = Map<String, dynamic>.from(item);
+      final List<String> finalUrls = originalImageUrls != null
+          ? List<String>.from(originalImageUrls)
+          : [];
+
+      // If new local images are provided, upload them and append their URLs
+      if (imagePaths != null && imagePaths.isNotEmpty) {
+        final List<File> files = imagePaths.map((path) => File(path)).toList();
+        final List<String> newUrls = await remoteDataSource.uploadMultipleFoodImages(files);
+        finalUrls.addAll(newUrls);
+      }
+
+      // If we ended up with images, join them; otherwise set image_url to null
+      if (finalUrls.isNotEmpty) {
+        mutableItem['image_url'] = finalUrls.join(',');
+      } else {
+        mutableItem['image_url'] = null;
+      }
+
+      final response = await remoteDataSource.updateFoodItem(id, mutableItem);
+      return Right(response);
+    } catch (e) {
+      return Left(ServerFailure('Failed to update food item: ${e.toString()}'));
     }
   }
 }

@@ -33,7 +33,7 @@ class AddFoodItemController extends GetxController {
 
   final categories = <Map<String, dynamic>>[].obs;
   final selectedCategoryId = RxnString();
-  final imagePath = RxnString();
+  final imagePaths = <String>[].obs;
 
   final isVeg = true.obs;
   final isAvailable = true.obs;
@@ -70,13 +70,23 @@ class AddFoodItemController extends GetxController {
 
   Future<void> pickImage(ImageSource source) async {
     try {
-      final XFile? pickedFile = await _picker.pickImage(
-        source: source,
-        imageQuality: 85,
-        maxWidth: 800,
-      );
-      if (pickedFile != null) {
-        imagePath.value = pickedFile.path;
+      if (source == ImageSource.gallery) {
+        final List<XFile> pickedFiles = await _picker.pickMultiImage(
+          imageQuality: 85,
+          maxWidth: 800,
+        );
+        if (pickedFiles.isNotEmpty) {
+          imagePaths.addAll(pickedFiles.map((file) => file.path));
+        }
+      } else {
+        final XFile? pickedFile = await _picker.pickImage(
+          source: source,
+          imageQuality: 85,
+          maxWidth: 800,
+        );
+        if (pickedFile != null) {
+          imagePaths.add(pickedFile.path);
+        }
       }
     } catch (e) {
       AppSnackBar.error('Failed to pick image: $e', title: 'Image Picker Error');
@@ -84,8 +94,10 @@ class AddFoodItemController extends GetxController {
     }
   }
 
-  void removeImage() {
-    imagePath.value = null;
+  void removeImage(int index) {
+    if (index >= 0 && index < imagePaths.length) {
+      imagePaths.removeAt(index);
+    }
   }
 
   Future<void> createCategory(String name) async {
@@ -135,7 +147,7 @@ class AddFoodItemController extends GetxController {
     final result = await _addFoodItemUseCase(
       AddFoodItemParams(
         item: item,
-        imagePath: imagePath.value,
+        imagePaths: imagePaths.toList(),
       ),
     );
 
@@ -183,7 +195,7 @@ class AddFoodItemController extends GetxController {
     descriptionController.clear();
     priceController.clear();
     prepTimeController.text = '15';
-    imagePath.value = null;
+    imagePaths.clear();
     isVeg.value = true;
     isAvailable.value = true;
     if (categories.isNotEmpty) {

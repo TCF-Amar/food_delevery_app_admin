@@ -12,14 +12,14 @@ class AddFoodItemUseCase implements UseCase<Map<String, dynamic>, AddFoodItemPar
   Future<Either<AppFailure, Map<String, dynamic>>> call(AddFoodItemParams params) {
     return repository.addFoodItem(
       item: params.item,
-      imagePath: params.imagePath,
+      imagePaths: params.imagePaths,
     );
   }
 }
 
 class AddFoodItemParams {
   final Map<String, dynamic> item;
-  final String? imagePath;
+  final List<String>? imagePaths;
 
-  AddFoodItemParams({required this.item, this.imagePath});
+  AddFoodItemParams({required this.item, this.imagePaths});
 }

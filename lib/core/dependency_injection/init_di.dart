@@ -21,7 +21,9 @@ import 'package:foodie_admin/features/food/domain/usecases/create_category_useca
 import 'package:foodie_admin/features/food/domain/usecases/fetch_categories_usecase.dart';
 import 'package:foodie_admin/features/food/domain/usecases/fetch_food_items_usecase.dart';
 import 'package:foodie_admin/features/food/domain/usecases/update_food_item_availability_usecase.dart';
+import 'package:foodie_admin/features/food/domain/usecases/update_food_item_usecase.dart';
 import 'package:foodie_admin/features/food/presentation/controllers/add_food_item_controller.dart';
+import 'package:foodie_admin/features/food/presentation/controllers/edit_food_item_controller.dart';
 import 'package:foodie_admin/features/food/presentation/controllers/food_list_controller.dart';
 import 'package:get/get.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -68,6 +70,7 @@ class InitDi {
     final fetchFoodItemsUseCase = FetchFoodItemsUseCase(foodRepository);
     final updateFoodItemAvailabilityUseCase =
         UpdateFoodItemAvailabilityUseCase(foodRepository);
+    final updateFoodItemUseCase = UpdateFoodItemUseCase(foodRepository);
 
     Get.lazyPut(
         () => RestaurantDetailController(
@@ -81,6 +84,15 @@ class InitDi {
         fetchCategoriesUseCase: fetchCategoriesUseCase,
         createCategoryUseCase: createCategoryUseCase,
         addFoodItemUseCase: addFoodItemUseCase,
+      ),
+      fenix: true,
+    );
+
+    Get.lazyPut(
+      () => EditFoodItemController(
+        fetchCategoriesUseCase: fetchCategoriesUseCase,
+        createCategoryUseCase: createCategoryUseCase,
+        updateFoodItemUseCase: updateFoodItemUseCase,
       ),
       fenix: true,
     );

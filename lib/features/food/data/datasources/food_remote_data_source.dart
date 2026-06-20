@@ -6,8 +6,10 @@ abstract class FoodRemoteDataSource {
   Future<Map<String, dynamic>> createCategory(String name);
   Future<Map<String, dynamic>> addFoodItem(Map<String, dynamic> item);
   Future<String> uploadFoodImage(File imageFile);
+  Future<List<String>> uploadMultipleFoodImages(List<File> imageFiles);
   Future<List<Map<String, dynamic>>> fetchFoodItems();
   Future<void> updateFoodItemAvailability(String id, bool isAvailable);
+  Future<Map<String, dynamic>> updateFoodItem(String id, Map<String, dynamic> item);
 }
 
 class FoodRemoteDataSourceImpl implements FoodRemoteDataSource {
@@ -48,7 +50,7 @@ class FoodRemoteDataSourceImpl implements FoodRemoteDataSource {
   @override
   Future<String> uploadFoodImage(File imageFile) async {
     final fileBytes = await imageFile.readAsBytes();
-    final String fileName = "food_${DateTime.now().millisecondsSinceEpoch}.jpg";
+    final String fileName = "food_${DateTime.now().millisecondsSinceEpoch}_${imageFile.path.split('/').last}";
     
     // Upload image to the 'food-images' bucket
     await _client.storage.from('food-images').uploadBinary(
@@ -67,6 +69,12 @@ class FoodRemoteDataSourceImpl implements FoodRemoteDataSource {
   }
 
   @override
+  Future<List<String>> uploadMultipleFoodImages(List<File> imageFiles) async {
+    final List<Future<String>> uploadFutures = imageFiles.map((file) => uploadFoodImage(file)).toList();
+    return await Future.wait(uploadFutures);
+  }
+
+  @override
   Future<List<Map<String, dynamic>>> fetchFoodItems() async {
     final response = await _client
         .from('food_items')
@@ -81,5 +89,16 @@ class FoodRemoteDataSourceImpl implements FoodRemoteDataSource {
         .from('food_items')
         .update({'is_available': isAvailable})
         .eq('id', id);
+  }
+
+  @override
+  Future<Map<String, dynamic>> updateFoodItem(String id, Map<String, dynamic> item) async {
+    final response = await _client
+        .from('food_items')
+        .update(item)
+        .eq('id', id)
+        .select()
+        .single();
+    return Map<String, dynamic>.from(response);
   }
 }

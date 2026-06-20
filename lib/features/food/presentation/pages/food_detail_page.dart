@@ -4,6 +4,7 @@ import 'package:foodie_admin/core/widgets/app_container.dart';
 import 'package:foodie_admin/core/widgets/app_image.dart';
 import 'package:foodie_admin/core/widgets/app_text.dart';
 import 'package:foodie_admin/features/food/presentation/controllers/food_list_controller.dart';
+import 'package:foodie_admin/features/food/presentation/pages/edit_food_item_page.dart';
 import 'package:get/get.dart';
 
 class FoodDetailPage extends StatelessWidget {
@@ -41,6 +42,8 @@ class FoodDetailPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final listController = Get.find<FoodListController>();
+    final activeImageIndex = 0.obs;
+    final pageController = PageController();
 
     return Scaffold(
       backgroundColor: context.colors.background,
@@ -98,30 +101,84 @@ class FoodDetailPage extends StatelessWidget {
                           child: IconButton(
                             icon: Icon(Icons.edit_outlined,
                                 color: context.colors.primary),
-                            onPressed: () => _showFeatureComingSoonDialog(
-                                context, 'Edit Detail'),
+                            onPressed: () => Get.to(() => EditFoodItemPage(item: item)),
                           ),
                         ),
                       ),
                     ],
                     flexibleSpace: FlexibleSpaceBar(
-                      background: imageUrl != null && imageUrl.isNotEmpty
-                          ? AppImage.network(
-                              imageUrl,
-                              width: double.infinity,
-                              height: double.infinity,
-                              fit: BoxFit.cover,
-                            )
-                          : Container(
-                              color:
-                                  context.colors.border.withValues(alpha: 0.3),
+                      background: Builder(
+                        builder: (context) {
+                          final List<String> urls = imageUrl != null && imageUrl.trim().isNotEmpty
+                              ? imageUrl.split(',').where((url) => url.isNotEmpty).toList()
+                              : [];
+                          
+                          if (urls.isEmpty) {
+                            return Container(
+                              color: context.colors.border.withValues(alpha: 0.3),
                               child: Icon(
                                 Icons.restaurant_menu_rounded,
                                 size: 80,
-                                color: context.colors.textSecondary
-                                    .withValues(alpha: 0.5),
+                                color: context.colors.textSecondary.withValues(alpha: 0.5),
                               ),
-                            ),
+                            );
+                          }
+
+                          if (urls.length == 1) {
+                            return AppImage.network(
+                              urls.first,
+                              width: double.infinity,
+                              height: double.infinity,
+                              fit: BoxFit.cover,
+                            );
+                          }
+
+                          return Stack(
+                            children: [
+                              Positioned.fill(
+                                child: PageView.builder(
+                                  controller: pageController,
+                                  itemCount: urls.length,
+                                  onPageChanged: (index) => activeImageIndex.value = index,
+                                  itemBuilder: (context, index) {
+                                    return AppImage.network(
+                                      urls[index],
+                                      width: double.infinity,
+                                      height: double.infinity,
+                                      fit: BoxFit.cover,
+                                    );
+                                  },
+                                ),
+                              ),
+                              Positioned(
+                                bottom: 16,
+                                left: 0,
+                                right: 0,
+                                child: Obx(() {
+                                  final activeIndex = activeImageIndex.value;
+                                  return Row(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: List.generate(urls.length, (dotIndex) {
+                                      return AnimatedContainer(
+                                        duration: const Duration(milliseconds: 250),
+                                        margin: const EdgeInsets.symmetric(horizontal: 4),
+                                        height: 8,
+                                        width: activeIndex == dotIndex ? 20 : 8,
+                                        decoration: BoxDecoration(
+                                          color: activeIndex == dotIndex
+                                              ? context.colors.primary
+                                              : Colors.white.withValues(alpha: 0.6),
+                                          borderRadius: BorderRadius.circular(4),
+                                        ),
+                                      );
+                                    }),
+                                  );
+                                }),
+                              ),
+                            ],
+                          );
+                        },
+                      ),
                     ),
                   ),
 
@@ -378,8 +435,7 @@ class FoodDetailPage extends StatelessWidget {
                     const SizedBox(width: 16),
                     Expanded(
                       child: ElevatedButton.icon(
-                        onPressed: () => _showFeatureComingSoonDialog(
-                            context, 'Edit Menu Item'),
+                        onPressed: () => Get.to(() => EditFoodItemPage(item: item)),
                         icon: const Icon(Icons.edit_note_rounded),
                         label: const Text('Edit Details'),
                         style: ElevatedButton.styleFrom(

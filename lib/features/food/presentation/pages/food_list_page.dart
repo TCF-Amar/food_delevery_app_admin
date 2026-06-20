@@ -273,7 +273,10 @@ class FoodListPage extends GetView<FoodListController> {
 
   // --- Food Item Card ---
   Widget _buildFoodItemCard(BuildContext context, Map<String, dynamic> item) {
-    final String? imageUrl = item['image_url'] as String?;
+    final String? rawImageUrl = item['image_url'] as String?;
+    final String? imageUrl = rawImageUrl != null && rawImageUrl.trim().isNotEmpty
+        ? rawImageUrl.split(',').firstWhere((url) => url.trim().isNotEmpty, orElse: () => '')
+        : null;
     final String name = item['name'] as String? ?? 'Unknown Dish';
     final String description = item['description'] as String? ?? '';
     final double price = (item['price'] as num? ?? 0.0).toDouble();
