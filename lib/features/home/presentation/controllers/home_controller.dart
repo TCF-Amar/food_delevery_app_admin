@@ -51,7 +51,17 @@ class HomeController extends GetxController {
     fetchWeeklyData();
     fetchMonthlyData();
     fetchYearlyData();
+    fetchInitialOnlineStatus();
     listenToOnlineStatus();
+  }
+
+  Future<void> fetchInitialOnlineStatus() async {
+    try {
+      final status = await _homeDataSource.getOnlineStatus();
+      isOnline.value = status;
+    } catch (e) {
+      AppLogger.d("Failed to fetch initial online status: $e");
+    }
   }
 
   void listenToOnlineStatus() {
