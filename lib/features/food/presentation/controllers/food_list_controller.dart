@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:foodie_admin/core/error/app_error_handler.dart';
 import 'package:foodie_admin/core/usecases/usecase.dart';
 import 'package:foodie_admin/core/utils/app_snackbar.dart';
+import 'package:foodie_admin/features/food/domain/usecases/create_category_usecase.dart';
 import 'package:foodie_admin/features/food/domain/usecases/fetch_categories_usecase.dart';
 import 'package:foodie_admin/features/food/domain/usecases/fetch_food_items_usecase.dart';
 import 'package:foodie_admin/features/food/domain/usecases/update_food_item_availability_usecase.dart';
@@ -11,14 +12,17 @@ class FoodListController extends GetxController {
   final FetchFoodItemsUseCase _fetchFoodItemsUseCase;
   final UpdateFoodItemAvailabilityUseCase _updateFoodItemAvailabilityUseCase;
   final FetchCategoriesUseCase _fetchCategoriesUseCase;
+  final CreateCategoryUseCase _createCategoryUseCase;
 
   FoodListController({
     required FetchFoodItemsUseCase fetchFoodItemsUseCase,
     required UpdateFoodItemAvailabilityUseCase updateFoodItemAvailabilityUseCase,
     required FetchCategoriesUseCase fetchCategoriesUseCase,
+    required CreateCategoryUseCase createCategoryUseCase,
   })  : _fetchFoodItemsUseCase = fetchFoodItemsUseCase,
         _updateFoodItemAvailabilityUseCase = updateFoodItemAvailabilityUseCase,
-        _fetchCategoriesUseCase = fetchCategoriesUseCase;
+        _fetchCategoriesUseCase = fetchCategoriesUseCase,
+        _createCategoryUseCase = createCategoryUseCase;
 
   // Controllers
   final searchController = TextEditingController();
@@ -33,6 +37,13 @@ class FoodListController extends GetxController {
   final searchQuery = ''.obs;
   final selectedCategoryId = RxnString(); // null means "All"
   final highlightedItemId = RxnString();
+
+  // Advanced filters state
+  final selectedDietFilter = 'all'.obs; // 'all', 'veg', 'non-veg'
+  final selectedAvailabilityFilter = 'all'.obs; // 'all', 'available', 'unavailable'
+  final selectedPriceFilter = 'all'.obs; // 'all', 'under_150', '150_300', 'over_300'
+  final selectedPrepTimeFilter = 'all'.obs; // 'all', 'under_15', '15_30', 'over_30'
+  final selectedSortOption = 'none'.obs; // 'none', 'name_asc', 'name_desc', 'price_asc', 'price_desc', 'prep_time_asc', 'prep_time_desc'
 
   @override
   void onInit() {
@@ -87,7 +98,7 @@ class FoodListController extends GetxController {
 
   // Filtered list getter
   List<Map<String, dynamic>> get filteredFoodItems {
-    return foodItems.where((item) {
+    var items = foodItems.where((item) {
       // Search Filter
       final name = (item['name'] as String? ?? '').toLowerCase();
       final description = (item['description'] as String? ?? '').toLowerCase();
@@ -98,8 +109,77 @@ class FoodListController extends GetxController {
       final matchesCategory = selectedCategoryId.value == null ||
           item['category_id'] == selectedCategoryId.value;
 
-      return matchesSearch && matchesCategory;
+      // Diet Filter
+      bool matchesDiet = true;
+      if (selectedDietFilter.value == 'veg') {
+        matchesDiet = item['is_veg'] as bool? ?? false;
+      } else if (selectedDietFilter.value == 'non-veg') {
+        matchesDiet = !(item['is_veg'] as bool? ?? true);
+      }
+
+      // Availability Filter
+      bool matchesAvailability = true;
+      if (selectedAvailabilityFilter.value == 'available') {
+        matchesAvailability = item['is_available'] as bool? ?? false;
+      } else if (selectedAvailabilityFilter.value == 'unavailable') {
+        matchesAvailability = !(item['is_available'] as bool? ?? true);
+      }
+
+      // Price Filter
+      bool matchesPrice = true;
+      final price = (item['price'] as num? ?? 0.0).toDouble();
+      if (selectedPriceFilter.value == 'under_150') {
+        matchesPrice = price < 150.0;
+      } else if (selectedPriceFilter.value == '150_300') {
+        matchesPrice = price >= 150.0 && price <= 300.0;
+      } else if (selectedPriceFilter.value == 'over_300') {
+        matchesPrice = price > 300.0;
+      }
+
+      // Prep Time Filter
+      bool matchesPrepTime = true;
+      final prepTime = (item['preparation_time'] as num? ?? 0).toInt();
+      if (selectedPrepTimeFilter.value == 'under_15') {
+        matchesPrepTime = prepTime < 15;
+      } else if (selectedPrepTimeFilter.value == '15_30') {
+        matchesPrepTime = prepTime >= 15 && prepTime <= 30;
+      } else if (selectedPrepTimeFilter.value == 'over_30') {
+        matchesPrepTime = prepTime > 30;
+      }
+
+      return matchesSearch &&
+          matchesCategory &&
+          matchesDiet &&
+          matchesAvailability &&
+          matchesPrice &&
+          matchesPrepTime;
     }).toList();
+
+    // Sort Items
+    if (selectedSortOption.value == 'name_asc') {
+      items.sort((a, b) => (a['name'] as String? ?? '')
+          .toLowerCase()
+          .compareTo((b['name'] as String? ?? '').toLowerCase()));
+    } else if (selectedSortOption.value == 'name_desc') {
+      items.sort((a, b) => (b['name'] as String? ?? '')
+          .toLowerCase()
+          .compareTo((a['name'] as String? ?? '').toLowerCase()));
+    } else if (selectedSortOption.value == 'price_asc') {
+      items.sort((a, b) => ((a['price'] as num? ?? 0).toDouble())
+          .compareTo((b['price'] as num? ?? 0).toDouble()));
+    } else if (selectedSortOption.value == 'price_desc') {
+      items.sort((a, b) => ((b['price'] as num? ?? 0).toDouble())
+          .compareTo((a['price'] as num? ?? 0).toDouble()));
+    } else if (selectedSortOption.value == 'prep_time_asc' ||
+        selectedSortOption.value == 'prep_time') {
+      items.sort((a, b) => ((a['preparation_time'] as num? ?? 0).toInt())
+          .compareTo((b['preparation_time'] as num? ?? 0).toInt()));
+    } else if (selectedSortOption.value == 'prep_time_desc') {
+      items.sort((a, b) => ((b['preparation_time'] as num? ?? 0).toInt())
+          .compareTo((a['preparation_time'] as num? ?? 0).toInt()));
+    }
+
+    return items;
   }
 
   // Set category filter
@@ -112,6 +192,33 @@ class FoodListController extends GetxController {
     searchController.clear();
     searchQuery.value = '';
     selectedCategoryId.value = null;
+    selectedDietFilter.value = 'all';
+    selectedAvailabilityFilter.value = 'all';
+    selectedPriceFilter.value = 'all';
+    selectedPrepTimeFilter.value = 'all';
+    selectedSortOption.value = 'none';
+  }
+
+  // Create category dynamically
+  Future<void> createCategory(String name, {String? imagePath}) async {
+    if (name.trim().isEmpty) return;
+
+    isCategoriesLoading.value = true;
+    final result = await _createCategoryUseCase(CreateCategoryParams(name: name.trim(), imagePath: imagePath));
+    result.fold(
+      (failure) {
+        AppErrorHandler.showFailure(
+          failure: failure,
+          title: 'Create Category Failed',
+        );
+      },
+      (newCategory) {
+        categories.add(newCategory);
+        selectedCategoryId.value = newCategory['id'] as String?;
+        AppSnackBar.success('Category "$name" created successfully.');
+      },
+    );
+    isCategoriesLoading.value = false;
   }
 
   // Optimistic toggle for availability

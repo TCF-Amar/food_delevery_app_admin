@@ -102,6 +102,7 @@ class InitDi {
         fetchFoodItemsUseCase: fetchFoodItemsUseCase,
         updateFoodItemAvailabilityUseCase: updateFoodItemAvailabilityUseCase,
         fetchCategoriesUseCase: fetchCategoriesUseCase,
+        createCategoryUseCase: createCategoryUseCase,
       ),
       fenix: true,
     );
