@@ -3,7 +3,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 abstract class FoodRemoteDataSource {
   Future<List<Map<String, dynamic>>> fetchCategories();
-  Future<Map<String, dynamic>> createCategory(String name);
+  Future<Map<String, dynamic>> createCategory(String name, {String? imageUrl});
   Future<Map<String, dynamic>> addFoodItem(Map<String, dynamic> item);
   Future<String> uploadFoodImage(File imageFile);
   Future<List<String>> uploadMultipleFoodImages(List<File> imageFiles);
@@ -21,17 +21,20 @@ class FoodRemoteDataSourceImpl implements FoodRemoteDataSource {
   Future<List<Map<String, dynamic>>> fetchCategories() async {
     final List<dynamic> response = await _client
         .from('categories')
-        .select('id, name')
+        .select('id, name, image_url')
         .eq('is_active', true)
         .order('name', ascending: true);
     return List<Map<String, dynamic>>.from(response);
   }
 
   @override
-  Future<Map<String, dynamic>> createCategory(String name) async {
+  Future<Map<String, dynamic>> createCategory(String name, {String? imageUrl}) async {
     final response = await _client
         .from('categories')
-        .insert({'name': name})
+        .insert({
+          'name': name,
+          if (imageUrl != null) 'image_url': imageUrl,
+        })
         .select()
         .single();
     return Map<String, dynamic>.from(response);

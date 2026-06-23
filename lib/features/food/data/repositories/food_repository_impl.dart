@@ -20,9 +20,13 @@ class FoodRepositoryImpl implements FoodRepository {
   }
 
   @override
-  Future<Either<AppFailure, Map<String, dynamic>>> createCategory(String name) async {
+  Future<Either<AppFailure, Map<String, dynamic>>> createCategory(String name, {String? imagePath}) async {
     try {
-      final category = await remoteDataSource.createCategory(name);
+      String? imageUrl;
+      if (imagePath != null && imagePath.isNotEmpty) {
+        imageUrl = await remoteDataSource.uploadFoodImage(File(imagePath));
+      }
+      final category = await remoteDataSource.createCategory(name, imageUrl: imageUrl);
       return Right(category);
     } catch (e) {
       return Left(ServerFailure('Failed to create category: ${e.toString()}'));

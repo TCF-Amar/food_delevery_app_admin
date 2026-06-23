@@ -104,7 +104,7 @@ class AddFoodItemController extends GetxController {
     if (name.trim().isEmpty) return;
 
     isLoading.value = true;
-    final result = await _createCategoryUseCase(name.trim());
+    final result = await _createCategoryUseCase(CreateCategoryParams(name: name.trim()));
     result.fold(
       (failure) {
         AppErrorHandler.showFailure(

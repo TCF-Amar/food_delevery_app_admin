@@ -3,7 +3,7 @@ import 'package:foodie_admin/core/error/app_failure.dart';
 
 abstract class FoodRepository {
   Future<Either<AppFailure, List<Map<String, dynamic>>>> fetchCategories();
-  Future<Either<AppFailure, Map<String, dynamic>>> createCategory(String name);
+  Future<Either<AppFailure, Map<String, dynamic>>> createCategory(String name, {String? imagePath});
   Future<Either<AppFailure, Map<String, dynamic>>> addFoodItem({
     required Map<String, dynamic> item,
     List<String>? imagePaths,
