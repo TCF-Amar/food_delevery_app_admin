@@ -32,6 +32,9 @@ class AppColors extends ThemeExtension<AppColors> {
   final Color shadow;
   final Color divider;
   final Color transparent;
+  final Color white;
+  final Color black;
+  final Color grey;
 
   const AppColors({
     required this.primary,
@@ -54,6 +57,9 @@ class AppColors extends ThemeExtension<AppColors> {
     required this.shadow,
     required this.divider,
     required this.transparent,
+    required this.white,
+    required this.black,
+    required this.grey,
   });
 
   @override
@@ -78,6 +84,9 @@ class AppColors extends ThemeExtension<AppColors> {
     Color? shadow,
     Color? divider,
     Color? transparent,
+    Color? white,
+    Color? black,
+    Color? grey,
   }) {
     return AppColors(
       primary: primary ?? this.primary,
@@ -100,6 +109,9 @@ class AppColors extends ThemeExtension<AppColors> {
       shadow: shadow ?? this.shadow,
       divider: divider ?? this.divider,
       transparent: transparent ?? this.transparent,
+      white: white ?? this.white,
+      black: black ?? this.black,
+      grey: grey ?? this.grey,
     );
   }
 
@@ -131,6 +143,9 @@ class AppColors extends ThemeExtension<AppColors> {
       shadow: Color.lerp(shadow, other.shadow, t)!,
       divider: Color.lerp(divider, other.divider, t)!,
       transparent: Color.lerp(transparent, other.transparent, t)!,
+      white: Color.lerp(white, other.white, t)!,
+      black: Color.lerp(black, other.black, t)!,
+      grey: Color.lerp(grey, other.grey, t)!,
     );
   }
 
@@ -159,6 +174,9 @@ class AppColors extends ThemeExtension<AppColors> {
     shadow: Color(0x1F000000),
     divider: Color(0xFFEEEEEE),
     transparent: Colors.transparent,
+    white: Color(0xFFFFFFFF),
+    black: Color(0xFF000000),
+    grey: Color(0xFF9E9E9E),
   );
 
   // Dark theme definition
@@ -183,6 +201,9 @@ class AppColors extends ThemeExtension<AppColors> {
     shadow: Color(0x3F000000),
     divider: Color(0xFF2C2C2C),
     transparent: Colors.transparent,
+    white: Color(0xFFFFFFFF),
+    black: Color(0xFF000000),
+    grey: Color(0xFF9E9E9E),
   );
 
   @override
@@ -209,10 +230,13 @@ class AppColors extends ThemeExtension<AppColors> {
           border == other.border &&
           shadow == other.shadow &&
           divider == other.divider &&
-          transparent == other.transparent;
+          transparent == other.transparent &&
+          white == other.white &&
+          black == other.black &&
+          grey == other.grey;
 
   @override
-  int get hashCode => Object.hash(
+  int get hashCode => Object.hashAll([
         primary,
         onPrimary,
         primaryVariant,
@@ -233,5 +257,8 @@ class AppColors extends ThemeExtension<AppColors> {
         shadow,
         divider,
         transparent,
-      );
+        white,
+        black,
+        grey,
+      ]);
 }

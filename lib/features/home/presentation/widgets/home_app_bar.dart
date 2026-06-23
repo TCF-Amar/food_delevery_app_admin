@@ -15,7 +15,7 @@ class HomeAppBar extends StatelessWidget {
     return SliverAppBar(
       pinned: true,
       backgroundColor: context.colors.background,
-      surfaceTintColor: Colors.transparent,
+      surfaceTintColor: context.colors.transparent,
       toolbarHeight: 72,
       flexibleSpace: AppContainer(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),

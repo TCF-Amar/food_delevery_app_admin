@@ -60,17 +60,17 @@ class AppContainer extends StatelessWidget {
     this.alignment,
     this.expand = false,
     this.borderRadius,
-  }) : variant = ContainerVariant.primary,
-       decoration = null,
-       foregroundDecoration = null,
-       clipBehavior = null,
-       transform = null,
-       transformAlignment = null,
-       border = null,
-       onTap = null,
-       onDoubleTap = null,
-       onLongPress = null,
-       behavior = null;
+  })  : variant = ContainerVariant.primary,
+        decoration = null,
+        foregroundDecoration = null,
+        clipBehavior = null,
+        transform = null,
+        transformAlignment = null,
+        border = null,
+        onTap = null,
+        onDoubleTap = null,
+        onLongPress = null,
+        behavior = null;
 
   const AppContainer.secondary({
     super.key,
@@ -83,17 +83,17 @@ class AppContainer extends StatelessWidget {
     this.alignment,
     this.expand = false,
     this.borderRadius,
-  }) : variant = ContainerVariant.secondary,
-       decoration = null,
-       foregroundDecoration = null,
-       clipBehavior = null,
-       transform = null,
-       transformAlignment = null,
-       border = null,
-       onTap = null,
-       onDoubleTap = null,
-       onLongPress = null,
-       behavior = null;
+  })  : variant = ContainerVariant.secondary,
+        decoration = null,
+        foregroundDecoration = null,
+        clipBehavior = null,
+        transform = null,
+        transformAlignment = null,
+        border = null,
+        onTap = null,
+        onDoubleTap = null,
+        onLongPress = null,
+        behavior = null;
 
   const AppContainer.card({
     super.key,
@@ -106,17 +106,17 @@ class AppContainer extends StatelessWidget {
     this.alignment,
     this.expand = false,
     this.borderRadius,
-  }) : variant = ContainerVariant.card,
-       decoration = null,
-       foregroundDecoration = null,
-       clipBehavior = Clip.antiAlias,
-       transform = null,
-       transformAlignment = null,
-       border = null,
-       onTap = null,
-       onDoubleTap = null,
-       onLongPress = null,
-       behavior = null;
+  })  : variant = ContainerVariant.card,
+        decoration = null,
+        foregroundDecoration = null,
+        clipBehavior = Clip.antiAlias,
+        transform = null,
+        transformAlignment = null,
+        border = null,
+        onTap = null,
+        onDoubleTap = null,
+        onLongPress = null,
+        behavior = null;
 
   const AppContainer.outline({
     super.key,
@@ -130,16 +130,16 @@ class AppContainer extends StatelessWidget {
     this.expand = false,
     this.borderRadius,
     this.border,
-  }) : variant = ContainerVariant.outline,
-       decoration = null,
-       foregroundDecoration = null,
-       clipBehavior = null,
-       transform = null,
-       transformAlignment = null,
-       onTap = null,
-       onDoubleTap = null,
-       onLongPress = null,
-       behavior = null;
+  })  : variant = ContainerVariant.outline,
+        decoration = null,
+        foregroundDecoration = null,
+        clipBehavior = null,
+        transform = null,
+        transformAlignment = null,
+        onTap = null,
+        onDoubleTap = null,
+        onLongPress = null,
+        behavior = null;
 
   @override
   Widget build(BuildContext context) {
@@ -162,11 +162,13 @@ class AppContainer extends StatelessWidget {
           break;
         case ContainerVariant.card:
           finalDecoration = BoxDecoration(
-            color: context.colors.surface,
+            color: context.isDark
+                ? context.colors.surface
+                : context.colors.white,
             borderRadius: borderRadius ?? BorderRadius.circular(12),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withValues(alpha: 0.05),
+                color: Colors.black.withValues(alpha: 0.1),
                 blurRadius: 10,
                 offset: const Offset(0, 4),
               ),

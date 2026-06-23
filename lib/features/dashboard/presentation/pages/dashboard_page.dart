@@ -26,7 +26,7 @@ class DashboardPage extends GetView<DashboardController> {
             const Center(child: Text("Notifications")),
             Center(
                 child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
+              mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 const Text("Settings Screen"),
                 TextButton(
@@ -59,8 +59,10 @@ class _CurvedNavBar extends StatelessWidget {
     return SafeArea(
       child: Padding(
         padding: const EdgeInsets.fromLTRB(10, 0, 10, 10),
-        child: AppContainer.card(
-          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+        child: Container(
+          padding: const EdgeInsets.symmetric(
+            horizontal: 18,
+          ),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
@@ -160,8 +162,8 @@ class _CenterAction extends StatelessWidget {
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
       child: Container(
-        width: 56,
-        height: 56,
+        width: 40,
+        height: 40,
         decoration: BoxDecoration(
           color: Colors.transparent,
           shape: BoxShape.circle,
