@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:foodie_admin/core/theme/theme_extension.dart';
 import 'package:foodie_admin/core/widgets/app_container.dart';
-import 'package:foodie_admin/core/widgets/app_image.dart';
 import 'package:foodie_admin/core/widgets/app_text.dart';
 import 'package:foodie_admin/features/food/presentation/controllers/food_list_controller.dart';
 import 'package:foodie_admin/features/food/presentation/pages/edit_food_item_page.dart';
+import 'package:foodie_admin/features/food/presentation/widgets/common/diet_type_chip.dart';
+import 'package:foodie_admin/features/food/presentation/widgets/detail/food_detail_image_header.dart';
 import 'package:get/get.dart';
 
 class FoodDetailPage extends StatelessWidget {
@@ -42,8 +43,6 @@ class FoodDetailPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final listController = Get.find<FoodListController>();
-    final activeImageIndex = 0.obs;
-    final pageController = PageController();
 
     return Scaffold(
       backgroundColor: context.colors.background,
@@ -58,7 +57,6 @@ class FoodDetailPage extends StatelessWidget {
         }
 
         final item = listController.foodItems[itemIndex];
-        final String? imageUrl = item['image_url'] as String?;
         final String name = item['name'] as String? ?? 'Unknown Dish';
         final String description = item['description'] as String? ?? '';
         final double price = (item['price'] as num? ?? 0.0).toDouble();
@@ -74,113 +72,7 @@ class FoodDetailPage extends StatelessWidget {
               child: CustomScrollView(
                 slivers: [
                   // --- Collapsible Image Header ---
-                  SliverAppBar(
-                    expandedHeight: 300,
-                    pinned: true,
-                    backgroundColor: context.colors.background,
-                    elevation: 0,
-                    leading: Padding(
-                      padding: const EdgeInsets.all(8.0),
-                      child: CircleAvatar(
-                        backgroundColor:
-                            context.colors.background.withValues(alpha: 0.8),
-                        child: IconButton(
-                          icon: Icon(Icons.arrow_back_rounded,
-                              color: context.colors.textPrimary),
-                          onPressed: () => Get.back(),
-                        ),
-                      ),
-                    ),
-                    actions: [
-                      Padding(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 8.0, vertical: 4.0),
-                        child: CircleAvatar(
-                          backgroundColor:
-                              context.colors.background.withValues(alpha: 0.8),
-                          child: IconButton(
-                            icon: Icon(Icons.edit_outlined,
-                                color: context.colors.primary),
-                            onPressed: () => Get.to(() => EditFoodItemPage(item: item)),
-                          ),
-                        ),
-                      ),
-                    ],
-                    flexibleSpace: FlexibleSpaceBar(
-                      background: Builder(
-                        builder: (context) {
-                          final List<String> urls = imageUrl != null && imageUrl.trim().isNotEmpty
-                              ? imageUrl.split(',').where((url) => url.isNotEmpty).toList()
-                              : [];
-                          
-                          if (urls.isEmpty) {
-                            return Container(
-                              color: context.colors.border.withValues(alpha: 0.3),
-                              child: Icon(
-                                Icons.restaurant_menu_rounded,
-                                size: 80,
-                                color: context.colors.textSecondary.withValues(alpha: 0.5),
-                              ),
-                            );
-                          }
-
-                          if (urls.length == 1) {
-                            return AppImage.network(
-                              urls.first,
-                              width: double.infinity,
-                              height: double.infinity,
-                              fit: BoxFit.cover,
-                            );
-                          }
-
-                          return Stack(
-                            children: [
-                              Positioned.fill(
-                                child: PageView.builder(
-                                  controller: pageController,
-                                  itemCount: urls.length,
-                                  onPageChanged: (index) => activeImageIndex.value = index,
-                                  itemBuilder: (context, index) {
-                                    return AppImage.network(
-                                      urls[index],
-                                      width: double.infinity,
-                                      height: double.infinity,
-                                      fit: BoxFit.cover,
-                                    );
-                                  },
-                                ),
-                              ),
-                              Positioned(
-                                bottom: 16,
-                                left: 0,
-                                right: 0,
-                                child: Obx(() {
-                                  final activeIndex = activeImageIndex.value;
-                                  return Row(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    children: List.generate(urls.length, (dotIndex) {
-                                      return AnimatedContainer(
-                                        duration: const Duration(milliseconds: 250),
-                                        margin: const EdgeInsets.symmetric(horizontal: 4),
-                                        height: 8,
-                                        width: activeIndex == dotIndex ? 20 : 8,
-                                        decoration: BoxDecoration(
-                                          color: activeIndex == dotIndex
-                                              ? context.colors.primary
-                                              : Colors.white.withValues(alpha: 0.6),
-                                          borderRadius: BorderRadius.circular(4),
-                                        ),
-                                      );
-                                    }),
-                                  );
-                                }),
-                              ),
-                            ],
-                          );
-                        },
-                      ),
-                    ),
-                  ),
+                  FoodDetailImageHeader(item: item),
 
                   // --- Body Details ---
                   SliverToBoxAdapter(
@@ -209,51 +101,7 @@ class FoodDetailPage extends StatelessWidget {
                                 ),
                               ),
                               // Veg / Non-Veg Indicator Chip
-                              Container(
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 10, vertical: 4),
-                                decoration: BoxDecoration(
-                                  color: isVeg
-                                      ? context.colors.success
-                                          .withValues(alpha: 0.1)
-                                      : context.colors.primary
-                                          .withValues(alpha: 0.1),
-                                  borderRadius: BorderRadius.circular(20),
-                                  border: Border.all(
-                                    color: isVeg
-                                        ? context.colors.success
-                                            .withValues(alpha: 0.1)
-                                        : context.colors.primary
-                                            .withValues(alpha: 0.1),
-                                  ),
-                                ),
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Container(
-                                      width: 8,
-                                      height: 8,
-                                      decoration: BoxDecoration(
-                                        color: isVeg
-                                            ? context.colors.success
-                                            // .withValues(alpha: 0.1)
-                                            : context.colors.primary,
-                                        // .withValues(alpha: 0.1),
-                                        shape: BoxShape.circle,
-                                      ),
-                                    ),
-                                    const SizedBox(width: 6),
-                                    AppText.small(
-                                      isVeg ? 'VEGETARIAN' : 'NON-VEGETARIAN',
-                                      color: isVeg
-                                          ? context.colors.success
-                                          : context.colors.primary,
-                                      fontWeight: FontWeight.bold,
-                                      fontSize: 10,
-                                    ),
-                                  ],
-                                ),
-                              ),
+                              DietTypeChip.pill(isVeg: isVeg),
                             ],
                           ),
 
@@ -355,7 +203,6 @@ class FoodDetailPage extends StatelessWidget {
                               child: AppText.normal(
                                 description,
                                 color: context.colors.textSecondary,
-                                // height: 1.5,
                               ),
                             ),
                             const SizedBox(height: 24),
@@ -376,14 +223,14 @@ class FoodDetailPage extends StatelessWidget {
                               subtitle: AppText.small(
                                 isAvailable
                                     ? 'Customers can view and order this dish now.'
-                                    : 'Dish is temporarily out of stock.',
+                                    : 'Dish is temporarily\nout of stock.',
                                 color: context.colors.textSecondary,
                               ),
                               secondary: Icon(
                                 Icons.storefront_rounded,
                                 color: isAvailable
                                     ? context.colors.primary
-                                    : context.colors.background,
+                                    : context.colors.grey,
                               ),
                               value: isAvailable,
                               activeThumbColor: context.colors.primary,
@@ -435,7 +282,8 @@ class FoodDetailPage extends StatelessWidget {
                     const SizedBox(width: 16),
                     Expanded(
                       child: ElevatedButton.icon(
-                        onPressed: () => Get.to(() => EditFoodItemPage(item: item)),
+                        onPressed: () =>
+                            Get.to(() => EditFoodItemPage(item: item)),
                         icon: const Icon(Icons.edit_note_rounded),
                         label: const Text('Edit Details'),
                         style: ElevatedButton.styleFrom(
